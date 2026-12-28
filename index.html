@@ -1,0 +1,3452 @@
+<!DOCTYPE html>
+<html lang="hu" data-theme="dark" data-font="normal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XIV. Fizika az orvoslásban – Érettségi Felkészítő &amp; Labor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEME VARIABLES
+       ========================================================================== */
+    :root {
+      --bg-app: #0b0f19;
+      --bg-sidebar: #0e1320;
+      --bg-card: #141a29;
+      --bg-card-hover: #1a2236;
+      --bg-elevated: #1c2438;
+      --bg-input: #0f1524;
+      --border-subtle: #232d45;
+      --border-strong: #324163;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --accent-primary: #6366f1;
+      --accent-primary-hover: #4f46e5;
+      --accent-primary-soft: rgba(99, 102, 241, 0.16);
+
+      --accent-secondary: #10b981;
+      --accent-secondary-hover: #059669;
+      --accent-secondary-soft: rgba(16, 185, 129, 0.15);
+
+      --accent-amber: #f59e0b;
+      --accent-amber-soft: rgba(245, 158, 11, 0.15);
+
+      --accent-danger: #ef4444;
+      --accent-danger-soft: rgba(239, 68, 68, 0.15);
+
+      --accent-cyan: #06b6d4;
+      --accent-cyan-soft: rgba(6, 182, 212, 0.15);
+
+      --hero-bg: linear-gradient(135deg, #1b2244 0%, #13192e 55%, #0f172a 100%);
+      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.25);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+
+      --sidebar-width: 280px;
+      --font-scale: 1;
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="light"] {
+      --bg-app: #f3f5fa;
+      --bg-sidebar: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --bg-elevated: #eef2f9;
+      --bg-input: #f8fafc;
+      --border-subtle: #dde3ee;
+      --border-strong: #c5d0e3;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --accent-primary: #4f46e5;
+      --accent-primary-hover: #4338ca;
+      --accent-primary-soft: rgba(79, 70, 229, 0.12);
+
+      --accent-secondary: #059669;
+      --accent-secondary-hover: #047857;
+      --accent-secondary-soft: rgba(5, 150, 105, 0.12);
+
+      --hero-bg: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 55%, #f0fdf4 100%);
+      --shadow-card: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    [data-font="large"] {
+      --font-scale: 1.14;
+    }
+
+    /* ==========================================================================
+       RESET & BASE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: calc(16px * var(--font-scale));
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.65;
+      overflow-x: hidden;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* ==========================================================================
+       LAYOUT SHELL
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Mobile topbar */
+    .mobile-topbar {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0 16px;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 90;
+    }
+
+    .mobile-topbar-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hamburger-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(3px);
+      z-index: 95;
+    }
+
+    .sidebar-overlay.open {
+      display: block;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-width);
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      padding: 20px 16px;
+      z-index: 100;
+      overflow-y: auto;
+      transition: transform var(--transition), background-color var(--transition);
+    }
+
+    .sidebar-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+      border: 1px solid rgba(99, 102, 241, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+      width: fit-content;
+      margin-bottom: 10px;
+    }
+
+    .sidebar-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .sidebar-subtitle {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      margin-bottom: 16px;
+    }
+
+    /* Progress card in sidebar */
+    .progress-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .progress-pct {
+      color: var(--accent-primary);
+      font-weight: 700;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--bg-elevated);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .reset-link-btn {
+      margin-top: 10px;
+      width: 100%;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all var(--transition);
+    }
+
+    .reset-link-btn:hover {
+      color: var(--accent-danger);
+      border-color: rgba(239, 68, 68, 0.4);
+      background: var(--accent-danger-soft);
+    }
+
+    /* Nav items */
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      margin-bottom: 16px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 10px 10px;
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      font-weight: 500;
+      border: 1px solid transparent;
+      transition: all var(--transition);
+    }
+
+    .nav-item:hover {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      font-weight: 600;
+    }
+
+    .nav-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .nav-item.active .nav-num {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #fff;
+    }
+
+    .nav-label {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-check {
+      color: var(--accent-secondary);
+      font-weight: 800;
+      font-size: 0.85rem;
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    .nav-item.visited .nav-check {
+      opacity: 1;
+    }
+
+    /* Sidebar footer */
+    .sidebar-footer {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .formula-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: var(--accent-primary);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.86rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
+      transition: all var(--transition);
+    }
+
+    .formula-btn:hover {
+      background: var(--accent-primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .sidebar-toggles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .toggle-pill {
+      padding: 8px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all var(--transition);
+    }
+
+    .toggle-pill:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-elevated);
+    }
+
+    /* ==========================================================================
+       MAIN CONTENT AREA
+       ========================================================================== */
+    .main-content {
+      margin-left: var(--sidebar-width);
+      flex: 1;
+      padding: 28px 36px 64px;
+      max-width: 1180px;
+      width: 100%;
+    }
+
+    .module-section {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .module-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       CARDS, HERO & TYPOGRAPHY
+       ========================================================================== */
+    .hero-card {
+      background: var(--hero-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    .hero-desc {
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+      max-width: 780px;
+      margin-bottom: 24px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all var(--transition);
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--accent-secondary);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-secondary:hover {
+      background: var(--accent-secondary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-elevated);
+      border-color: var(--accent-primary);
+    }
+
+    .btn-danger {
+      background: var(--accent-danger);
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      border-radius: var(--radius-sm);
+    }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .kpi-value .accent-purple { color: var(--accent-primary); }
+    .kpi-value .accent-cyan { color: var(--accent-cyan); }
+    .kpi-value .accent-green { color: var(--accent-secondary); }
+
+    .kpi-unit {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* General Content Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .formula-pill {
+      font-family: 'Inter', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-primary-soft);
+      color: var(--accent-primary);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      white-space: nowrap;
+    }
+
+    .formula-pill.green {
+      background: var(--accent-secondary-soft);
+      color: var(--accent-secondary);
+      border-color: rgba(16, 185, 129, 0.25);
+    }
+
+    .formula-pill.amber {
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber);
+      border-color: rgba(245, 158, 11, 0.25);
+    }
+
+    .formula-pill.cyan {
+      background: var(--accent-cyan-soft);
+      color: var(--accent-cyan);
+      border-color: rgba(6, 182, 212, 0.25);
+    }
+
+    /* Topic Overview Grid (Home) */
+    .topic-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .topic-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-card);
+    }
+
+    .topic-card:hover {
+      border-color: var(--accent-primary);
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+
+    .topic-card p {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+
+    .topic-card-footer {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Module Header */
+    .module-header {
+      margin-bottom: 22px;
+    }
+
+    .module-kicker {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-primary);
+      margin-bottom: 4px;
+    }
+
+    .module-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    /* Learning Goals Box */
+    .goals-box {
+      background: var(--accent-primary-soft);
+      border: 1px solid rgba(99, 102, 241, 0.28);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      margin-bottom: 22px;
+    }
+
+    .goals-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .goals-list {
+      list-style: none;
+      display: grid;
+      gap: 6px;
+    }
+
+    .goals-list li {
+      font-size: 0.9rem;
+      padding-left: 20px;
+      position: relative;
+      color: var(--text-primary);
+    }
+
+    .goals-list li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--accent-secondary);
+      font-weight: 800;
+    }
+
+    /* Structured Content */
+    .content-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .info-box {
+      background: var(--bg-elevated);
+      border-left: 4px solid var(--accent-primary);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: 14px 16px;
+      margin: 14px 0;
+      font-size: 0.92rem;
+    }
+
+    .info-box.green { border-left-color: var(--accent-secondary); }
+    .info-box.amber { border-left-color: var(--accent-amber); }
+
+    .styled-list {
+      padding-left: 20px;
+      margin: 10px 0;
+      color: var(--text-secondary);
+    }
+
+    .styled-list li {
+      margin-bottom: 6px;
+    }
+
+    .styled-list strong {
+      color: var(--text-primary);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    th {
+      background: var(--bg-elevated);
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: var(--bg-card-hover);
+    }
+
+    /* ==========================================================================
+       INTERACTIVE LABS & TABS
+       ========================================================================== */
+    .lab-card {
+      background: var(--bg-card);
+      border: 1px solid var(--accent-primary);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-card);
+    }
+
+    .lab-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .lab-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-secondary-soft);
+      color: var(--accent-secondary);
+    }
+
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      transition: all var(--transition);
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-primary);
+      color: #fff;
+      border-color: var(--accent-primary);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .canvas-container {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      position: relative;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 300px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      margin: 14px 0;
+      padding: 14px;
+      background: var(--bg-elevated);
+      border-radius: var(--radius-md);
+    }
+
+    .control-group {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-primary);
+      cursor: pointer;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .metric-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .metric-label {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .metric-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       WORKED EXAMPLES (COLLAPSIBLE SOLUTIONS)
+       ========================================================================== */
+    .problem-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .problem-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .problem-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-amber-soft);
+      color: var(--accent-amber);
+    }
+
+    .problem-statement {
+      font-size: 0.94rem;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+
+    .solution-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-primary-soft);
+      color: var(--accent-primary);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: all var(--transition);
+    }
+
+    .solution-toggle-btn:hover {
+      background: var(--accent-primary);
+      color: #fff;
+    }
+
+    .solution-body {
+      display: none;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border-strong);
+      animation: fadeIn 0.25s ease;
+    }
+
+    .solution-body.open {
+      display: block;
+    }
+
+    .sol-step {
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+
+    .sol-step-title {
+      font-weight: 700;
+      color: var(--accent-primary);
+      margin-bottom: 4px;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .sol-result {
+      background: var(--accent-secondary-soft);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-weight: 700;
+      color: var(--accent-secondary);
+      margin-top: 10px;
+    }
+
+    /* ==========================================================================
+       QUIZ & DRILL STYLES
+       ========================================================================== */
+    .quiz-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-q {
+      font-weight: 600;
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+    }
+
+    .drill-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .mcq-options {
+      display: grid;
+      gap: 8px;
+    }
+
+    .opt-btn {
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      text-align: left;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: all var(--transition);
+    }
+
+    .drill-options .opt-btn {
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+    }
+
+    .opt-btn.correct {
+      background: var(--accent-secondary-soft);
+      border-color: var(--accent-secondary);
+      color: var(--accent-secondary);
+      font-weight: 700;
+    }
+
+    .opt-btn.wrong {
+      background: var(--accent-danger-soft);
+      border-color: var(--accent-danger);
+      color: var(--accent-danger);
+      font-weight: 700;
+    }
+
+    .quiz-feedback {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .quiz-feedback.show {
+      display: block;
+    }
+
+    .quiz-feedback.ok {
+      background: var(--accent-secondary-soft);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: var(--text-primary);
+    }
+
+    .quiz-feedback.err {
+      background: var(--accent-danger-soft);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: var(--text-primary);
+    }
+
+    .score-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+
+    /* ==========================================================================
+       MODALS
+       ========================================================================== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      max-width: 760px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal-dialog.sm {
+      max-width: 440px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Module Footer Navigation */
+    .module-nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-subtle);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Gamma Camera Interactive SVG */
+    .gc-layer {
+      cursor: pointer;
+      transition: opacity 0.2s, filter 0.2s;
+    }
+    .gc-layer:hover {
+      filter: brightness(1.15);
+    }
+
+    /* ==========================================================================
+       RESPONSIVE
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .mobile-topbar {
+        display: flex;
+      }
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .main-content {
+        margin-left: 0;
+        padding: 78px 16px 48px;
+      }
+      .kpi-grid, .topic-grid, .content-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-title {
+        font-size: 1.45rem;
+      }
+      .hero-card {
+        padding: 22px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .drill-options {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Mobile Topbar -->
+  <header class="mobile-topbar">
+    <div class="mobile-topbar-title">
+      <span>🩺</span>
+      <span>XIV. Fizika az orvoslásban</span>
+    </div>
+    <button class="hamburger-btn" id="hamburgerBtn" aria-label="Menü megnyitása">☰</button>
+  </header>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="app-shell">
+    <!-- ======================================================================
+         SIDEBAR
+         ====================================================================== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-badge">12. évfolyam • Fizika</div>
+      <div class="sidebar-title">XIV. Fizika az orvoslásban</div>
+      <div class="sidebar-subtitle">Érettségi Felkészítő &amp; Labor</div>
+
+      <!-- Progress Card -->
+      <div class="progress-card">
+        <div class="progress-header">
+          <span>Összesített haladás</span>
+          <span class="progress-pct" id="sidebarPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="sidebarProgressFill"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="sidebarProgressDetail">0/6 modul • 0/5 labor</span>
+        </div>
+        <button class="reset-link-btn" id="openResetModalBtn">↺ Haladás nullázása</button>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="nav-list" id="navList">
+        <button class="nav-item active" data-module="0">
+          <span class="nav-num">0</span>
+          <span class="nav-label">Érettségi térkép</span>
+          <span class="nav-check">✓</span>
+        </button>
+        <button class="nav-item" data-module="1">
+          <span class="nav-num">1</span>
+          <span class="nav-label">Röntgen- és gamma-sugárzás</span>
+          <span class="nav-check">✓</span>
+        </button>
+        <button class="nav-item" data-module="2">
+          <span class="nav-num">2</span>
+          <span class="nav-label">Radioaktív nyomjelzés &amp; Tc-99m</span>
+          <span class="nav-check">✓</span>
+        </button>
+        <button class="nav-item" data-module="3">
+          <span class="nav-num">3</span>
+          <span class="nav-label">Gamma-kamera, PET és terápia</span>
+          <span class="nav-check">✓</span>
+        </button>
+        <button class="nav-item" data-module="4">
+          <span class="nav-num">4</span>
+          <span class="nav-label">MRI, ultrahang, lézer, EKG/EEG</span>
+          <span class="nav-check">✓</span>
+        </button>
+        <button class="nav-item" data-module="5">
+          <span class="nav-num">5</span>
+          <span class="nav-label">Érettségi gyakorló &amp; Feladatok</span>
+          <span class="nav-check">✓</span>
+        </button>
+      </nav>
+
+      <!-- Footer Controls -->
+      <div class="sidebar-footer">
+        <button class="formula-btn" id="openFormulaModalBtn">📖 Képlet- és adatgyűjtemény</button>
+        <div class="sidebar-toggles">
+          <button class="toggle-pill" id="themeToggleBtn">☀️ Világos mód</button>
+          <button class="toggle-pill" id="fontToggleBtn">Betű: Normál</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ======================================================================
+         MAIN CONTENT
+         ====================================================================== -->
+    <main class="main-content">
+
+      <!-- ====================================================================
+           0. MODUL – ÉRETTSÉGI TÉRKÉP (FŐOLDAL)
+           ==================================================================== -->
+      <section class="module-section active" id="module-0">
+        <div class="hero-card">
+          <div class="hero-badge">Fizika érettségi ismétlő • 12. évfolyam</div>
+          <h1 class="hero-title">XIV. Fizika az orvoslásban – Érettségi Felkészítő és Interaktív Labor</h1>
+          <p class="hero-desc">
+            Ismételd át rendszerezetten az orvosi fizika teljes érettségi anyagát! Interaktív szimulációkkal, „Nő / Csökken / Nem változik” gyorsgyakorlóval, lépésről lépésre kidolgozott érettségi példákkal és azonnali visszajelzést adó tesztekkel készülhetsz fel magabiztosan.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="navigateToModule(1)">1. modul indítása →</button>
+            <button class="btn btn-secondary" onclick="jumpToPracticeTab('drill')">Nő / Csökken / Nem változik</button>
+            <button class="btn btn-outline" onclick="jumpToPracticeTab('test')">Ugrás az érettségi teszthez</button>
+          </div>
+        </div>
+
+        <!-- KPI Row -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Áttekintett modulok</div>
+            <div class="kpi-value"><span class="accent-purple" id="kpiModules">1</span><span class="kpi-unit">/ 6 szakasz</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Kipróbált szimulációk</div>
+            <div class="kpi-value"><span class="accent-cyan" id="kpiLabs">0</span><span class="kpi-unit">/ 5 labor</span></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Érettségi teszt eredmény</div>
+            <div class="kpi-value"><span class="accent-green" id="kpiTestScore">—</span><span class="kpi-unit">/ 10 pont</span></div>
+            <div class="kpi-sub">Gyorsgyakorló: <strong id="kpiDrillScore">—</strong> / 10</div>
+          </div>
+        </div>
+
+        <!-- Learning Goals -->
+        <div class="goals-box">
+          <div class="goals-title">🎯 Érettségi tanulási célok – Mit fogsz biztosan tudni?</div>
+          <ul class="goals-list">
+            <li>Megkülönbözteted az ionizáló és nemionizáló sugárzásokat az elektromágneses spektrumban, és ismered élettani hatásaikat.</li>
+            <li>Elmagyarázod a diagnosztikai (CT, gamma-kamera, PET, PET/CT, MRI, ultrahang, endoszkóp, EKG, EEG) és terápiás (LINAC, gamma-kés, sugárterápia, lézer, kavitáció) eljárások fizikai elvét.</li>
+            <li>Értelmezed a radioaktív nyomjelzést (Hevesy György), a technéciumgenerátor működését és az effektív felezési időt.</li>
+            <li>Össze tudod hasonlítani a képalkotó eljárásokat biztonság, felbontás, költség és alkalmazási terület szerint.</li>
+            <li>Magabiztosan megoldod az érettségi szintű dózis-, aktivitás- és felezési idő számítási feladatokat.</li>
+          </ul>
+        </div>
+
+        <!-- 2-Column Topic Cards -->
+        <div class="topic-grid">
+          <div class="topic-card" onclick="navigateToModule(1)">
+            <div>
+              <div class="card-header">
+                <h2 class="card-title">1. Röntgen- és gamma-sugárzás</h2>
+                <span class="formula-pill">E = h·f • CT ≈ 15 mSv</span>
+              </div>
+              <p>Ionizáló és nemionizáló sugárzások, komputertomográfia (CT), lineáris gyorsító (LINAC) és nagy pontosságú gamma-kés sugársebészet.</p>
+            </div>
+            <div class="topic-card-footer">Ugrás az 1. modulhoz →</div>
+          </div>
+
+          <div class="topic-card" onclick="navigateToModule(2)">
+            <div>
+              <div class="card-header">
+                <h2 class="card-title">2. Radioaktív nyomjelzés &amp; Tc-99m</h2>
+                <span class="formula-pill green">1/T_eff = 1/T_fiz + 1/T_biol</span>
+              </div>
+              <p>Hevesy György felfedezése, in vivo izotópdiagnosztika, a ⁹⁹ᵐTc technéciumgenerátor 24 órás elúciója és az effektív felezési idő.</p>
+            </div>
+            <div class="topic-card-footer">Ugrás a 2. modulhoz →</div>
+          </div>
+
+          <div class="topic-card" onclick="navigateToModule(3)">
+            <div>
+              <div class="card-header">
+                <h2 class="card-title">3. Gamma-kamera, PET és terápia</h2>
+                <span class="formula-pill amber">e⁺ + e⁻ → 2γ • 511 keV</span>
+              </div>
+              <p>Gamma-kamera 5 fő része, pozitronemissziós tomográfia (¹⁸F, annihiláció, koincidencia), PET/CT hibrid és daganatok sugárterápiája.</p>
+            </div>
+            <div class="topic-card-footer">Ugrás a 3. modulhoz →</div>
+          </div>
+
+          <div class="topic-card" onclick="navigateToModule(4)">
+            <div>
+              <div class="card-header">
+                <h2 class="card-title">4. Nemionizáló eljárások &amp; bioelektromosság</h2>
+                <span class="formula-pill cyan">f = 42,6 MHz/T • EKG/EEG</span>
+              </div>
+              <p>MRI magmágneses rezonancia, ultrahang (piezoelektromosság, Doppler, kavitáció), endoszkóp, orvosi lézerek, EKG és EEG hullámok.</p>
+            </div>
+            <div class="topic-card-footer">Ugrás a 4. modulhoz →</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           1. MODUL – RÖNTGEN- ÉS GAMMA-SUGÁRZÁS ALKALMAZÁSAI
+           ==================================================================== -->
+      <section class="module-section" id="module-1">
+        <div class="module-header">
+          <div class="module-kicker">1. Modul • Ionizáló sugárzások</div>
+          <h1 class="module-title">Röntgen- és gamma-sugárzás orvosi alkalmazásai</h1>
+        </div>
+
+        <div class="goals-box">
+          <div class="goals-title">🎯 Tanulási célok</div>
+          <ul class="goals-list">
+            <li>Elkülöníted az ionizáló és nemionizáló elektromágneses sugárzásokat a fotonenergia (E = h·f) alapján.</li>
+            <li>Megérted, miért ad a CT 3D-s képet a 2D-s röntgenhez képest, és ismered a sugárdózisok nagyságrendjét.</li>
+            <li>Ismerteted a lineáris gyorsító (LINAC) és a gamma-kés fizikai működési elvét.</li>
+          </ul>
+        </div>
+
+        <div class="content-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Ionizáló vs. nemionizáló sugárzások</h2>
+              <span class="formula-pill">E = h · f</span>
+            </div>
+            <ul class="styled-list">
+              <li><strong>Ionizáló sugárzások:</strong> az UV egy része, a röntgen- és γ-sugarak (valamint energiájuktól függően az α- és β-sugárzások). Fotonenergiájuk elegendő elektronok leszakításához, DNS-roncsoláshoz. Két orvosi területük: <strong>diagnosztika</strong> és <strong>terápia</strong>.</li>
+              <li><strong>Nemionizáló sugárzások:</strong> rádióhullámok, mikrohullám, infravörös, látható fény, UV egy része. Alacsony frekvenciájuk miatt nincs elég energiájuk ionizációhoz (indukált áram, melegedés). Közülük <strong>csak az UV</strong> bizonyítottan rákkeltő (bőrrák).</li>
+              <li><strong>Jellemző értékek:</strong> MRI (1,5 T): 63,86 MHz • Wi-Fi: ~2,4 GHz • Látható fény: 700–400 nm • Gyógyászati röntgen: ~80 keV • Csont izotópvizsgálat: 140 keV • PET: 511 keV.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Komputertomográfia (CT)</h2>
+              <span class="formula-pill amber">CT ≈ 15 mSv</span>
+            </div>
+            <p style="color:var(--text-secondary); font-size:0.9rem;">
+              A hagyományos 2D röntgenfelvételen a különböző szövetek elnyelése egymásra rakódik, nem különül el jól. A <strong>CT (komputertomográf)</strong> számítógépes rétegfelvételezéssel <strong>3D-s térbeli képet</strong> alkot:
+            </p>
+            <ul class="styled-list">
+              <li>A páciens mozdulatlanul fekszik a becsúszó asztalon, körülötte körbeforog a röntgencső és a szemközti detektorív.</li>
+              <li>Sok irányból méri a sugárelnyelődést, a számítógép az elnyelési értékekhez színeket/szürkeárnyalatokat rendel. Pontosabb képhez vénás <strong>jódtartalmú kontrasztanyag</strong> adható.</li>
+              <li><strong>Dózisok:</strong> fogröntgen <strong>0,01 mSv</strong>, mellkasröntgen <strong>0,02 mSv</strong>, felnőtt CT <strong>~15 mSv</strong> (gyerekeknél ennél nagyobb!).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="content-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Röntgenterápia &amp; Lineáris gyorsító (LINAC)</h2>
+              <span class="formula-pill">U ≈ 10⁶ V (MV)</span>
+            </div>
+            <ul class="styled-list">
+              <li>Terápiás célra nagy energiájú röntgenfotonok kellenek (megavoltos gyorsítás), amelyeket <strong>lineáris elektrongyorsítóval (LINAC)</strong> állítanak elő.</li>
+              <li>A vákuumkamrában egyre hosszabb hengeres elektródok találhatók. Az elektródok belsejében nincs elektromos tér (egyenletes haladás), a résekben a váltakozó feszültségű generátor szinkron pólusváltása gyorsítja a részecskéket.</li>
+              <li>A nagy energiájú elektronnyaláb fékezési röntgensugárzást kelt, ami kiváltja a kobaltágyú (⁶⁰Co) γ-fotonjait. Több dózisban, heteken át alkalmazzák a daganatos és egészséges sejtek eltérő sugárérzékenységére építve.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">A gamma-kés (sugársebészet)</h2>
+              <span class="formula-pill green">Pontosság &lt; 0,3 mm</span>
+            </div>
+            <ul class="styled-list">
+              <li>Agydaganatok, koponyán belüli áttétek és érrendszeri elváltozások kezelése <strong>koponyafelnyitás nélkül</strong>.</li>
+              <li>Közel <strong>200 db radioaktív izotópot</strong> szerelnek félkörívre (sisak), amelyet számítógép vezérel 3D-ben.</li>
+              <li>A középpontban lévő daganat egyszeri, nagy dózist kap (sejtelhalás, majd felszívódás/hegesedés), míg a környező egészséges szöveteken csak 1-1 gyenge nyaláb halad át, így megkímélve maradnak.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE LAB 1 -->
+        <div class="lab-card" id="lab-1">
+          <div class="lab-header">
+            <div>
+              <h2 class="card-title">🔬 Interaktív Labor 1: EM-spektrum &amp; Gamma-kés fókuszáló</h2>
+            </div>
+            <span class="lab-badge" id="labStatus-1">Kipróbálásra vár</span>
+          </div>
+
+          <div class="tab-bar">
+            <button class="tab-btn active" onclick="switchLabTab('lab1', 'em', this)">1. Elektromágneses spektrum</button>
+            <button class="tab-btn" onclick="switchLabTab('lab1', 'gk', this)">2. Gamma-kés fókuszáló szimuláció</button>
+          </div>
+
+          <!-- Lab 1 Tab 1: EM Spectrum -->
+          <div class="tab-panel active" id="lab1-em">
+            <div class="controls-row">
+              <div class="control-group">
+                <div class="control-label">
+                  <span>Frekvencia skála (log₁₀ f [Hz])</span>
+                  <span id="emFreqDisp" style="color:var(--accent-primary); font-weight:700;">10¹⁹ Hz</span>
+                </div>
+                <input type="range" id="emSlider" min="6" max="21" step="0.1" value="19" />
+              </div>
+            </div>
+            <div class="canvas-container">
+              <canvas id="emCanvas" style="height:120px;"></canvas>
+            </div>
+            <div class="metrics-grid">
+              <div class="metric-box">
+                <div class="metric-label">Tartomány</div>
+                <div class="metric-val" id="emBand">Röntgen- és gamma</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Fotonenergia (E = h·f)</div>
+                <div class="metric-val" id="emEnergy">41,4 keV</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Besorolás &amp; Hatás</div>
+                <div class="metric-val" id="emType" style="color:var(--accent-danger);">Ionizáló</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Orvosi példa</div>
+                <div class="metric-val" id="emApp" style="font-size:0.95rem;">Gyógyászati röntgen / CT</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lab 1 Tab 2: Gamma Knife -->
+          <div class="tab-panel" id="lab1-gk">
+            <div class="controls-row">
+              <div class="control-group">
+                <div class="control-label">
+                  <span>Aktív sugárnyalábok száma (modell)</span>
+                  <span id="gkBeamsVal" style="color:var(--accent-secondary); font-weight:700;">12 nyaláb</span>
+                </div>
+                <input type="range" id="gkBeams" min="1" max="16" step="1" value="12" />
+              </div>
+              <div class="control-group">
+                <div class="control-label">
+                  <span>Célpont eltolása (fókusz pontossága)</span>
+                  <span id="gkOffsetVal" style="color:var(--accent-amber); font-weight:700;">0 mm (pontos)</span>
+                </div>
+                <input type="range" id="gkOffset" min="-40" max="40" step="2" value="0" />
+              </div>
+            </div>
+            <div class="canvas-container">
+              <canvas id="gkCanvas" style="height:280px;"></canvas>
+            </div>
+            <div class="metrics-grid">
+              <div class="metric-box">
+                <div class="metric-label">Daganat dózisa a fókuszban</div>
+                <div class="metric-val" id="gkTumorDose" style="color:var(--accent-secondary);">100%</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Egészséges szövet dózisa (1 nyalábban)</div>
+                <div class="metric-val" id="gkHealthyDose" style="color:var(--accent-cyan);">8,3%</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Klinikai értékelés</div>
+                <div class="metric-val" id="gkEval" style="font-size:0.9rem;">Optimális fókuszálás</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Worked Example for Module 1 (Task 2) -->
+        <div id="m1-problem-slot"></div>
+
+        <div class="module-nav-footer">
+          <button class="btn btn-outline" onclick="navigateToModule(0)">← Vissza a térképhez</button>
+          <button class="btn btn-primary" onclick="navigateToModule(2)">Következő: 2. modul →</button>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           2. MODUL – RADIOAKTÍV NYOMJELZÉS & TECHNÉCIUMGENERÁTOR
+           ==================================================================== -->
+      <section class="module-section" id="module-2">
+        <div class="module-header">
+          <div class="module-kicker">2. Modul • Nukleáris medicina</div>
+          <h1 class="module-title">Radioaktív nyomjelzés és a technéciumgenerátor</h1>
+        </div>
+
+        <div class="goals-box">
+          <div class="goals-title">🎯 Tanulási célok</div>
+          <ul class="goals-list">
+            <li>Ismerteted Hevesy György felfedezését és a radioaktív nyomjelzőkkel szembeni 5 fő követelményt.</li>
+            <li>Felírod a technécium-99m keletkezésének és γ-bomlásának reakcióegyenletét.</li>
+            <li>Alkalmazod az effektív felezési idő (1/T_eff = 1/T_fiz + 1/T_biol) összefüggést.</li>
+          </ul>
+        </div>
+
+        <div class="content-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Hevesy György &amp; a nyomjelzés elve</h2>
+              <span class="formula-pill">1943 • Nobel-díj</span>
+            </div>
+            <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:10px;">
+              <strong>Hevesy György (1885–1966)</strong> felismerte, hogy ugyanazon elem radioaktív és stabil izotópjai kémiailag és biológiailag azonosan viselkednek (a rádium D-ről igazolta, hogy a ²¹⁰Pb ólomizotóp; továbbá felfedezte a hafniumot).
+            </p>
+            <p style="color:var(--text-secondary); font-size:0.9rem;">
+              Az <strong>in vivo izotópdiagnosztika</strong> során a γ-sugárzó izotópot egy vivőanyaghoz (pl. glükóz, víz) kötik, amely természetes úton jut el a vizsgált szervbe, így a szerv <strong>működése</strong> (nem csak statikus képe) követhető.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">5 követelmény a nyomjelző izotóppal szemben</h2>
+              <span class="formula-pill green">Ideális: ⁹⁹ᵐTc</span>
+            </div>
+            <ol class="styled-list">
+              <li>Lehetőleg <strong>tiszta γ-sugárzó</strong> legyen (az α- és β-sugárzás roncsolja a szöveteket).</li>
+              <li><strong>Ideális felezési idő:</strong> elég hosszú a vizsgálathoz, de elég rövid a kis sugárterheléshez.</li>
+              <li><strong>Kiszámítható felhalmozódás</strong> a vizsgált szervben, majd kiürülés.</li>
+              <li>A γ-fotonok energiája jól detektálható legyen gamma-kamerával.</li>
+              <li>Olcsó, nagy koncentrációban elérhető és könnyen szállítható legyen.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Fontosabb orvosi nyomjelző izotópok</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Izotóp</th>
+                  <th>Felhalmozódás helye</th>
+                  <th>Fizikai T₁/₂</th>
+                  <th>Sugárzás típusa</th>
+                  <th>γ-energia</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Technécium-99m (⁹⁹ᵐ₄₃Tc)</strong></td><td>Csont, szív, agy, vér (vivőanyagtól függ)</td><td>6 óra</td><td>gamma</td><td>140 keV</td></tr>
+                <tr><td><strong>Jód-131 (¹³¹₅₃I) / Jód-123</strong></td><td>Pajzsmirigy</td><td>8 nap (13 óra)</td><td>β és γ (e⁻-befogás)</td><td>360 keV (159 keV)</td></tr>
+                <tr><td><strong>Indium-111 (¹¹¹₄₉In)</strong></td><td>Antitestek és vérsejtek (fertőzések)</td><td>2,8 nap</td><td>gamma</td><td>170 vagy 250 keV</td></tr>
+                <tr><td><strong>Tallium-201 (²⁰¹₈₁Tl)</strong></td><td>Szívizom, daganat</td><td>73 óra</td><td>e⁻-befogás</td><td>167 keV</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="content-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">A technéciumgenerátor</h2>
+              <span class="formula-pill amber">24 órás elúció</span>
+            </div>
+            <p style="color:var(--text-secondary); font-size:0.9rem;">
+              A ⁹⁹ᵐTc-et kórházakban a hetente szállított molibdén-99 (⁹⁹Mo, T₁/₂ = 67 óra) izotópból nyerik ki naponta (24 óránként):
+            </p>
+            <div class="info-box">
+              <strong>⁹⁹₄₂Mo → ⁹⁹ᵐ₄₃Tc + ⁰₋₁β + ν̄</strong> (T₁/₂ = 67 óra)<br />
+              <strong>⁹⁹ᵐ₄₃Tc → ⁹⁹₄₃Tc + γ</strong> (T₁/₂ = 6,01 óra, E_γ = 0,143 MeV)
+            </div>
+            <p style="color:var(--text-secondary); font-size:0.86rem;">Az „m” betű a metastabil (gerjesztett) magállapotot jelöli.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Effektív felezési idő (T_eff)</h2>
+              <span class="formula-pill green">1/T_eff = 1/T_fiz + 1/T_biol</span>
+            </div>
+            <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:10px;">
+              A szervezetben az izotóp mennyisége egyszerre csökken a radioaktív bomlás (<strong>T_fiz</strong>) és az anyagcsere/kiürülés (<strong>T_biol</strong>) miatt. A kettő együttes eredménye az <strong>effektív felezési idő</strong>, amely mindig rövidebb mindkettőnél!
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Izotóp</th><th>T_fiz</th><th>T_biol</th><th>Szerv</th></tr></thead>
+                <tbody>
+                  <tr><td>Sr-89</td><td>54 nap</td><td>50 év</td><td>csontok</td></tr>
+                  <tr><td>I-131</td><td>8 nap</td><td>50 év</td><td>pajzsmirigy</td></tr>
+                  <tr><td>Cs-137</td><td>30 év</td><td>140 nap</td><td>izomzat</td></tr>
+                  <tr><td>Ba-140</td><td>13 nap</td><td>200 nap</td><td>csontok</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE LAB 2 -->
+        <div class="lab-card" id="lab-2">
+          <div class="lab-header">
+            <h2 class="card-title">🔬 Interaktív Labor 2: Tc-99m generátor &amp; Effektív felezési idő</h2>
+            <span class="lab-badge" id="labStatus-2">Kipróbálásra vár</span>
+          </div>
+
+          <div class="tab-bar">
+            <button class="tab-btn active" onclick="switchLabTab('lab2', 'tc', this)">1. Tc-99m generátor (72 óra)</button>
+            <button class="tab-btn" onclick="switchLabTab('lab2', 'teff', this)">2. Effektív felezési idő szimulátor</button>
+          </div>
+
+          <!-- Lab 2 Tab 1: Tc-99m Generator -->
+          <div class="tab-panel active" id="lab2-tc">
+            <div class="controls-row">
+              <button class="btn btn-primary btn-sm" id="tcAutoToggle">Automatikus 24 órás kivonás: BE</button>
+              <button class="btn btn-outline btn-sm" id="tcManualElute">Kézi kivonás 36 óránál</button>
+              <span style="font-size:0.82rem; color:var(--text-secondary);">Kék: ⁹⁹Mo bomlása • Piros: ⁹⁹ᵐTc aktivitása • Szaggatott: kivonás nélkül</span>
+            </div>
+            <div class="canvas-container">
+              <canvas id="tcCanvas" style="height:280px;"></canvas>
+            </div>
+          </div>
+
+          <!-- Lab 2 Tab 2: Effective Half-Life -->
+          <div class="tab-panel" id="lab2-teff">
+            <div class="controls-row">
+              <div class="control-group">
+                <div class="control-label">
+                  <span>Fizikai felezési idő (T_fiz)</span>
+                  <span id="tfizVal" style="color:var(--accent-primary); font-weight:700;">8 nap</span>
+                </div>
+                <input type="range" id="tfizSlider" min="1" max="60" step="1" value="8" />
+              </div>
+              <div class="control-group">
+                <div class="control-label">
+                  <span>Biológiai felezési idő (T_biol)</span>
+                  <span id="tbiolVal" style="color:var(--accent-amber); font-weight:700;">12 nap</span>
+                </div>
+                <input type="range" id="tbiolSlider" min="1" max="60" step="1" value="12" />
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+              <button class="btn btn-outline btn-sm" onclick="setTeffPreset(6, 24)">Tc-99m (6 óra / 24 óra)</button>
+              <button class="btn btn-outline btn-sm" onclick="setTeffPreset(8, 50)">I-131 (8 nap / 50 nap*)</button>
+              <button class="btn btn-outline btn-sm" onclick="setTeffPreset(50, 14)">Cs-137 (hosszú T_fiz / 14 nap*)</button>
+            </div>
+            <div class="canvas-container">
+              <canvas id="teffCanvas" style="height:260px;"></canvas>
+            </div>
+            <div class="metrics-grid">
+              <div class="metric-box">
+                <div class="metric-label">Effektív felezési idő (T_eff)</div>
+                <div class="metric-val" id="teffResult" style="color:var(--accent-secondary);">4,80 nap</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Maradó mennyiség 10 egység idő után</div>
+                <div class="metric-val" id="teffRem">23,6%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Worked Examples for Module 2 (Tasks 1, 3, 4) -->
+        <div id="m2-problem-slot"></div>
+
+        <div class="module-nav-footer">
+          <button class="btn btn-outline" onclick="navigateToModule(1)">← Előző: 1. modul</button>
+          <button class="btn btn-primary" onclick="navigateToModule(3)">Következő: 3. modul →</button>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           3. MODUL – GAMMA-KAMERA, PET ÉS SUGÁRTERÁPIA
+           ==================================================================== -->
+      <section class="module-section" id="module-3">
+        <div class="module-header">
+          <div class="module-kicker">3. Modul • Nukleáris képalkotás &amp; terápia</div>
+          <h1 class="module-title">Gamma-kamera, PET és a radioaktivitás terápiás alkalmazásai</h1>
+        </div>
+
+        <div class="goals-box">
+          <div class="goals-title">🎯 Tanulási célok</div>
+          <ul class="goals-list">
+            <li>Megnevezed a gamma-kamera 5 fő szerkezeti elemét és azok szerepét.</li>
+            <li>Elmagyarázod a PET-vizsgálat fizikai folyamatát (¹⁸F, β⁺-bomlás, annihiláció, 180°-os γ-pár, koincidencia).</li>
+            <li>Megindokolod a PET/CT hibrid berendezés előnyeit és a sugárterápia biológiai alapját.</li>
+          </ul>
+        </div>
+
+        <div class="content-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">A gamma-kamera és a szcintigram</h2>
+              <span class="formula-pill">5 fő szerkezeti elem</span>
+            </div>
+            <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:10px;">
+              A páciens testéből kilépő γ-fotonokat érzékeli mozgatás nélkül nagy felületen. A számítógép <strong>színkódolt szcintigramot</strong> készít: a nagy aktivitású (jó vérellátású) területek <strong>meleg (narancs/piros)</strong>, a kis aktivitásúak <strong>hideg (kék)</strong> színnel jelennek meg.
+            </p>
+            <ol class="styled-list">
+              <li><strong>Ólomkollimátor:</strong> csak a függőleges lyukakkal párhuzamos γ-sugarakat engedi át.</li>
+              <li><strong>Szcintillációs kristály:</strong> a beérkező γ-foton hatására fényfelvillanást (fotonokat) bocsát ki.</li>
+              <li><strong>Fotoelektron-sokszorozó:</strong> a fényfotonokból elektronáramlást (elektromos impulzust) hoz létre.</li>
+              <li><strong>Elektronikus egység:</strong> összegyűjti és a számítógéphez továbbítja a jeleket.</li>
+              <li><strong>Külső ólomburkolat:</strong> árnyékolja a kamerát a külső háttérsugárzástól.</li>
+            </ol>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">PET és PET/CT hibrid</h2>
+              <span class="formula-pill amber">¹⁸F • T₁/₂ = 110 perc</span>
+            </div>
+            <ul class="styled-list">
+              <li><strong>Pozitronemissziós tomográfia (PET):</strong> glükózhoz kötött <strong>fluor-18 (¹⁸F)</strong> β⁺-bomló izotópot adnak be. A daganatos sejtek fokozott glükózfelvétele miatt „forró gócok” alakulnak ki.</li>
+              <li><strong>Annihiláció (pármegsemmisülés):</strong> a kibocsátott pozitron (e⁺) azonnal találkozik egy elektronnal (e⁻), és <strong>két, egymással 180°-os szöget bezáró, 511 keV-es γ-foton</strong> keletkezik.</li>
+              <li><strong>Koincidencia-áramkör:</strong> a körgyűrű csak az egyszerre, pontosan szemben lévő detektorokba érkező fotonpárokat fogadja el. <strong>Funkcionális</strong> képet ad (még szervi elváltozás előtt!).</li>
+              <li><strong>PET/CT:</strong> egyesíti a PET nagy érzékenységét (anyagcsere/funkció) és a CT pontos térbeli lokalizációját (anatómia).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">A radioaktivitás terápiás alkalmazásai</h2>
+            <span class="formula-pill green">⁶⁰Co • ¹³¹I • ³²P</span>
+          </div>
+          <p style="color:var(--text-secondary); font-size:0.92rem;">
+            A gyorsan osztódó, fiatal daganatos sejtek <strong>sugárérzékenyebbek</strong>, mint az egészséges, differenciált sejtek. A nagy energiájú γ-sugárzás (pl. mesterséges <strong>⁶⁰Co</strong>) hatására a szövetekben keletkező elektronok ionizációval pusztítják el a rákos sejteket. Két módszer létezik: <strong>külső besugárzás</strong> (testen kívüli forrásból) és <strong>belső, zárt tokba helyezett izotóp</strong> (közvetlenül a daganatba ültetve). Pajzsmirigy-túlműködés kezelésére <strong>¹³¹I</strong> izotópot is alkalmaznak.
+          </p>
+        </div>
+
+        <!-- INTERACTIVE LAB 3 -->
+        <div class="lab-card" id="lab-3">
+          <div class="lab-header">
+            <h2 class="card-title">🔬 Interaktív Labor 3: PET Koincidencia &amp; Gamma-kamera</h2>
+            <span class="lab-badge" id="labStatus-3">Kipróbálásra vár</span>
+          </div>
+
+          <div class="tab-bar">
+            <button class="tab-btn active" onclick="switchLabTab('lab3', 'pet', this)">1. PET-gyűrű koincidencia szimulátor</button>
+            <button class="tab-btn" onclick="switchLabTab('lab3', 'gc', this)">2. Gamma-kamera rétegvizsgáló</button>
+          </div>
+
+          <!-- Lab 3 Tab 1: PET Simulator -->
+          <div class="tab-panel active" id="lab3-pet">
+            <div class="controls-row">
+              <button class="btn btn-primary btn-sm" id="petEmitOne">1 annihiláció (e⁺+e⁻→2γ)</button>
+              <button class="btn btn-secondary btn-sm" id="petAutoBtn">Folyamatos mérés: KI</button>
+              <button class="btn btn-outline btn-sm" id="petClearBtn">LOR vonalak törlése</button>
+              <span style="font-size:0.82rem; color:var(--text-secondary);">Kattints a körön belül bárhová a forró góc áthelyezéséhez!</span>
+            </div>
+            <div class="canvas-container">
+              <canvas id="petCanvas" style="height:310px; cursor:crosshair;"></canvas>
+            </div>
+            <div class="metrics-grid">
+              <div class="metric-box">
+                <div class="metric-label">Detektált koincidenciák</div>
+                <div class="metric-val" id="petCount" style="color:var(--accent-secondary);">0 db</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Fotonok szöge &amp; energiája</div>
+                <div class="metric-val" style="font-size:0.98rem;">180° • 2 × 511 keV</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lab 3 Tab 2: Gamma Camera SVG -->
+          <div class="tab-panel" id="lab3-gc">
+            <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:12px;">
+              Kattints a gamma-kamera bármelyik szerkezeti elemére a részletes működés megtekintéséhez!
+            </p>
+            <div style="display:grid; grid-template-columns: 1.2fr 1fr; gap:18px; align-items:center;" class="content-grid">
+              <svg viewBox="0 0 380 260" style="width:100%; max-height:260px; background:var(--bg-input); border-radius:12px; border:1px solid var(--border-subtle);">
+                <!-- Outer Lead Shield -->
+                <path class="gc-layer" onclick="selectGcPart(5)" d="M30,20 H350 V220 H320 V200 H330 V40 H50 V200 H60 V220 H30 Z" fill="#475569" stroke="#94a3b8" stroke-width="2" />
+                <!-- Electronic Unit -->
+                <rect class="gc-layer" onclick="selectGcPart(4)" x="65" y="55" width="250" height="32" rx="6" fill="#3b82f6" />
+                <text x="190" y="76" text-anchor="middle" fill="#fff" font-size="12" font-weight="700" pointer-events="none">4. Elektronikus egység → PC</text>
+                <!-- PMT Tubes -->
+                <g class="gc-layer" onclick="selectGcPart(3)">
+                  <rect x="70" y="100" width="42" height="50" rx="5" fill="#ef4444" />
+                  <rect x="120" y="100" width="42" height="50" rx="5" fill="#ef4444" />
+                  <rect x="170" y="100" width="42" height="50" rx="5" fill="#ef4444" />
+                  <rect x="220" y="100" width="42" height="50" rx="5" fill="#ef4444" />
+                  <rect x="270" y="100" width="42" height="50" rx="5" fill="#ef4444" />
+                  <text x="190" y="130" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" pointer-events="none">3. Fotoelektron-sokszorozók</text>
+                </g>
+                <!-- Scintillation Crystal -->
+                <rect class="gc-layer" onclick="selectGcPart(2)" x="65" y="160" width="250" height="26" rx="5" fill="#06b6d4" />
+                <text x="190" y="177" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700" pointer-events="none">2. Szcintillációs kristály</text>
+                <!-- Lead Collimator -->
+                <g class="gc-layer" onclick="selectGcPart(1)">
+                  <rect x="65" y="196" width="250" height="24" fill="transparent" />
+                  <rect x="70" y="196" width="12" height="24" fill="#94a3b8" />
+                  <rect x="96" y="196" width="12" height="24" fill="#94a3b8" />
+                  <rect x="122" y="196" width="12" height="24" fill="#94a3b8" />
+                  <rect x="148" y="196" width="12" height="24" fill="#94a3b8" />
+                  <rect x="174" y="196" width="12" height="24" fill="#94a3b8" />
+                  <rect x="200" y="196" width="12" height="24" fill="#94a3b8" />
+                  <rect x="226" y="196" width="12" height="24" fill="#94a3b8" />
+                  <rect x="252" y="196" width="12" height="24" fill="#94a3b8" />
+                  <rect x="278" y="196" width="12" height="24" fill="#94a3b8" />
+                  <rect x="302" y="196" width="10" height="24" fill="#94a3b8" />
+                </g>
+                <text x="190" y="242" text-anchor="middle" fill="#10b981" font-size="12" font-weight="700">↑ Beérkező γ-fotonok (1. Ólomkollimátor) ↑</text>
+                <text x="190" y="34" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="700" pointer-events="none">5. Külső ólomburkolat</text>
+              </svg>
+              <div class="info-box" id="gcInfoBox" style="margin:0;">
+                <strong style="color:var(--accent-primary);">1. Ólomkollimátor</strong><br />
+                Csak a függőleges nyílásokkal párhuzamosan érkező gamma-fotonokat engedi át, a ferdén érkezőket elnyeli – ez biztosítja a kép élességét és a pontos helymeghatározást.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Worked Examples for Module 3 (Tasks 5, 6, 7) -->
+        <div id="m3-problem-slot"></div>
+
+        <div class="module-nav-footer">
+          <button class="btn btn-outline" onclick="navigateToModule(2)">← Előző: 2. modul</button>
+          <button class="btn btn-primary" onclick="navigateToModule(4)">Következő: 4. modul →</button>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           4. MODUL – NEMIONIZÁLÓ ELJÁRÁSOK, BIOELEKTROMOSSÁG & ÖSSZEHASONLÍTÁS
+           ==================================================================== -->
+      <section class="module-section" id="module-4">
+        <div class="module-header">
+          <div class="module-kicker">4. Modul • Nemionizáló eljárások &amp; bioelektromosság</div>
+          <h1 class="module-title">MRI, ultrahang, endoszkóp, lézer, EKG/EEG és összehasonlítás</h1>
+        </div>
+
+        <div class="goals-box">
+          <div class="goals-title">🎯 Tanulási célok</div>
+          <ul class="goals-list">
+            <li>Érted az MRI magmágneses rezonanciás elvét (proton precesszió, 42,6 MHz/T, szupravezető mágnes).</li>
+            <li>Megmagyarázod az ultrahang keltését és detektálását (piezo- és inverz piezoelektromos hatás), a Doppler-elvet és a kavitációt.</li>
+            <li>Különbséget teszel a lágylézer és a sebészeti CO₂-lézer között, valamint értelmezed az EKG (P, QRS, T) és EEG (Béta, Alfa, Théta, Delta) görbéket.</li>
+          </ul>
+        </div>
+
+        <div class="content-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">MRI (Magnetic Resonance Imaging)</h2>
+              <span class="formula-pill cyan">42,6 MHz / T</span>
+            </div>
+            <ul class="styled-list">
+              <li><strong>Nobel-díjas alapok:</strong> Otto Stern (1943, proton mágneses nyomatéka), I. Rabi (1944), Bloch &amp; Purcell (1952, magmágneses rezonancia).</li>
+              <li>Erős mágneses térben (szupravezető tekercsek folyékony héliummal, akár 11 T) a protonok mágneses tengelyei precessziót végeznek (1 T-nál <strong>42,6 MHz</strong> – rádióhullám).</li>
+              <li>Azonos frekvenciájú rádióhullámmal gerjesztve (rezonancia) a tengelyek kibillennek; a gerjesztés megszűnésekor visszarendeződve mérhető elektromágneses jelet adnak. A lágy szövetek <strong>proton- (víz-) sűrűségét</strong> képezi le ionizáló sugárzás nélkül!</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Ultrahang (diagnosztika &amp; terápia)</h2>
+              <span class="formula-pill green">Piezoelektromosság</span>
+            </div>
+            <ul class="styled-list">
+              <li><strong>Diagnosztika:</strong> néhány MHz, impulzus üzemmód, visszaverődés (radar-elv). Keltés: <strong>inverz piezoelektromos hatás</strong>; detektálás: <strong>piezoelektromos hatás</strong> (kvarc, BaTiO₃). 2D/4D képalkotás; <strong>Doppler-elv</strong> a véráramlás mérésére. Káros mellékhatása nincs (szülészet!).</li>
+              <li><strong>Terápia:</strong> hőhatás (izomlazító, értágító), mikromasszázs (reuma), valamint <strong>kavitáció</strong> (Bernoulli-törvény miatti nyomásesés → buborékok összeroppanása): akusztikus kés, vese- és epekőzúzás.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="content-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Endoszkóp &amp; Orvosi lézerek</h2>
+              <span class="formula-pill amber">CO₂-lézer: 10,6 μm</span>
+            </div>
+            <ul class="styled-list">
+              <li><strong>Endoszkóp:</strong> üvegszál (<strong>teljes visszaverődés</strong> törvénye) + minikamera → élő kép testüregekből, laparoszkópia (kulcslyuksebészet), kapszulaendoszkópia.</li>
+              <li><strong>Lágylézer (1–100 mW):</strong> He-Ne vagy dióda, látható/UV tartomány. Fotokémiai hatás: sebgyógyulás, gyulladáscsökkentés, bőrgyógyászat.</li>
+              <li><strong>Sebészeti lézer (20–100 W):</strong> hőhatás (60–100 °C kocsonyás összeolvadás, &gt;100 °C elgőzölés). A <strong>CO₂-lézer</strong> (10,6 μm) fényét a víz elnyeli → tized mm-es, vértelen vágás (lézerkés).</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">EKG és EEG (Bioelektromosság)</h2>
+              <span class="formula-pill">EKG: mV • EEG: ~10 μV</span>
+            </div>
+            <ul class="styled-list">
+              <li><strong>EKG:</strong> a szinuszcsomó (~70/perc) vezérelte szív elektromos jeleit méri (4 végtagi + 6 mellkasi elektróda). <strong>P-hullám:</strong> pitvarok összehúzódása • <strong>QRS-hullám:</strong> kamrák összehúzódása • <strong>T-hullám:</strong> kamrák ellazulása.</li>
+              <li><strong>EEG:</strong> agykéreg feszültségváltozásai (epilepszia, daganat, alvászavar, agyhalál). Hullámok: <strong>Béta</strong> (13–30 Hz, ébrenlét), <strong>Alfa</strong> (7–13 Hz, nyugodt/csukott szem), <strong>Théta</strong> (3,5–7 Hz, könnyű alvás), <strong>Delta</strong> (0,5–3,5 Hz, mély alvás).</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Comparison Table -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Képalkotó eljárások összehasonlítása</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Szempont</th>
+                  <th>Ultrahang</th>
+                  <th>CT</th>
+                  <th>MRI</th>
+                  <th>PET</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Biztonság</strong></td><td>Nincs ismert mellékhatás</td><td>Ionizáló sugárzás</td><td>Nincs ismert mellékhatás</td><td>Ionizáló sugárzás</td></tr>
+                <tr><td><strong>Elsődleges cél</strong></td><td>Szervek felépítése</td><td>Szervek felépítése</td><td>Szervek felépítése</td><td>Szervek <strong>működése</strong></td></tr>
+                <tr><td><strong>Csont felbontás</strong></td><td>Nem hatol át rajta</td><td><strong>Nagyon jó</strong></td><td>Gyenge</td><td>Gyenge</td></tr>
+                <tr><td><strong>Lágy szövet</strong></td><td>Gyenge</td><td>Jó</td><td><strong>Nagyon jó</strong></td><td><strong>Nagyon jó</strong></td></tr>
+                <tr><td><strong>Költség</strong></td><td>Olcsó</td><td>Drága</td><td>Nagyon drága</td><td>Nagyon drága</td></tr>
+                <tr><td><strong>Időtartam</strong></td><td>15–30 perc</td><td>~10 perc</td><td>&gt; 90 perc mozdulatlanul</td><td>&gt; 30 perc</td></tr>
+                <tr><td><strong>Beteg kényelme</strong></td><td>Mozoghat, gél kell</td><td>Mozdulatlan fekvés</td><td>Szűk cső, nagyon zajos</td><td>Szűk cső, kontrasztanyag</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE LAB 4 -->
+        <div class="lab-card" id="lab-4">
+          <div class="lab-header">
+            <h2 class="card-title">🔬 Interaktív Labor 4: MRI Rezonancia &amp; Élő EKG/EEG Oszcilloszkóp</h2>
+            <span class="lab-badge" id="labStatus-4">Kipróbálásra vár</span>
+          </div>
+
+          <div class="tab-bar">
+            <button class="tab-btn active" onclick="switchLabTab('lab4', 'mri', this)">1. MRI Proton-precesszió</button>
+            <button class="tab-btn" onclick="switchLabTab('lab4', 'bio', this)">2. Élő EKG &amp; EEG oszcilloszkóp</button>
+          </div>
+
+          <!-- Lab 4 Tab 1: MRI -->
+          <div class="tab-panel active" id="lab4-mri">
+            <div class="controls-row">
+              <div class="control-group">
+                <div class="control-label">
+                  <span>Mágneses indukció (B)</span>
+                  <span id="mriBVal" style="color:var(--accent-cyan); font-weight:700;">1,5 T</span>
+                </div>
+                <input type="range" id="mriBSlider" min="0.5" max="11" step="0.5" value="1.5" />
+              </div>
+              <button class="btn btn-primary btn-sm" id="mriPulseBtn">⚡ RF impulzus küldése (rezonancia)</button>
+            </div>
+            <div class="canvas-container">
+              <canvas id="mriCanvas" style="height:250px;"></canvas>
+            </div>
+            <div class="metrics-grid">
+              <div class="metric-box">
+                <div class="metric-label">Larmor-rezonanciafrekvencia</div>
+                <div class="metric-val" id="mriFreqVal" style="color:var(--accent-primary);">63,9 MHz</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">EM-tartomány</div>
+                <div class="metric-val" style="font-size:0.95rem; color:var(--accent-secondary);">Rádióhullám (nemionizáló)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lab 4 Tab 2: EKG/EEG -->
+          <div class="tab-panel" id="lab4-bio">
+            <div class="controls-row">
+              <button class="btn btn-primary btn-sm" id="bioModeEkg" onclick="setBioMode('ekg')">❤️ EKG mód</button>
+              <button class="btn btn-outline btn-sm" id="bioModeEeg" onclick="setBioMode('eeg')">🧠 EEG mód</button>
+              <div class="control-group" id="ekgCtrlWrap">
+                <div class="control-label">
+                  <span>Pulzusszám</span>
+                  <span id="ekgBpmVal" style="color:var(--accent-danger); font-weight:700;">70 / perc</span>
+                </div>
+                <input type="range" id="ekgBpmSlider" min="50" max="130" step="5" value="70" />
+              </div>
+              <div id="eegCtrlWrap" style="display:none; gap:6px; flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm" onclick="setEegWave('beta')">Béta (20 Hz)</button>
+                <button class="btn btn-outline btn-sm" onclick="setEegWave('alfa')">Alfa (10 Hz)</button>
+                <button class="btn btn-outline btn-sm" onclick="setEegWave('theta')">Théta (5 Hz)</button>
+                <button class="btn btn-outline btn-sm" onclick="setEegWave('delta')">Delta (2 Hz)</button>
+              </div>
+            </div>
+            <div class="canvas-container">
+              <canvas id="bioCanvas" style="height:240px;"></canvas>
+            </div>
+            <div class="info-box green" id="bioDescBox" style="margin-top:12px;">
+              <strong>EKG:</strong> P-hullám = pitvarok összehúzódása • QRS-komplexum = kamrák összehúzódása • T-hullám = kamrák ellazulása.
+            </div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE LAB 5: Clinical Decision Maker -->
+        <div class="lab-card" id="lab-5">
+          <div class="lab-header">
+            <h2 class="card-title">🏥 Interaktív Labor 5: Klinikai Képalkotó Döntéshozó</h2>
+            <span class="lab-badge" id="labStatus-5">Kipróbálásra vár</span>
+          </div>
+          <p style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:14px;">
+            Válaszd ki a legmegfelelőbb orvosi vizsgálati módszert az alábbi 5 klinikai esethez!
+          </p>
+          <div id="clinicalCasesContainer"></div>
+        </div>
+
+        <div class="module-nav-footer">
+          <button class="btn btn-outline" onclick="navigateToModule(3)">← Előző: 3. modul</button>
+          <button class="btn btn-primary" onclick="navigateToModule(5)">Következő: 5. modul (Gyakorló) →</button>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           5. MODUL – ÉRETTSÉGI GYAKORLÓ & KIDOLGOZOTT FELADATOK
+           ==================================================================== -->
+      <section class="module-section" id="module-5">
+        <div class="module-header">
+          <div class="module-kicker">5. Modul • Érettségi felkészítés</div>
+          <h1 class="module-title">Érettségi gyakorló, teszt és kidolgozott feladatok</h1>
+        </div>
+
+        <div class="tab-bar">
+          <button class="tab-btn active" id="pTabBtn-drill" onclick="switchPracticeTab('drill')">⚡ Nő / Csökken / Nem változik (10)</button>
+          <button class="tab-btn" id="pTabBtn-test" onclick="switchPracticeTab('test')">📝 Érettségi teszt (10)</button>
+          <button class="tab-btn" id="pTabBtn-problems" onclick="switchPracticeTab('problems')">🧮 Összes kidolgozott feladat &amp; Esszé</button>
+        </div>
+
+        <!-- Tab 1: Nő / Csökken / Nem változik -->
+        <div class="tab-panel active" id="pTab-drill">
+          <div class="score-banner">
+            <div>
+              <strong>„Nő / Csökken / Nem változik” gyorsgyakorló</strong><br />
+              <span style="font-size:0.84rem; color:var(--text-secondary);">Fizikai összefüggések megértése képletmagolás helyett. Eredményed: <strong id="drillScoreText" style="color:var(--accent-secondary);">0 / 10</strong></span>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="resetDrill()">↺ Gyorsgyakorló újrakezdése</button>
+          </div>
+          <div id="drillContainer"></div>
+        </div>
+
+        <!-- Tab 2: Érettségi teszt (10 kérdés) -->
+        <div class="tab-panel" id="pTab-test">
+          <div class="score-banner">
+            <div>
+              <strong>Összefoglaló érettségi teszt (10 kérdés)</strong><br />
+              <span style="font-size:0.84rem; color:var(--text-secondary);">A tankönyv 343–344. oldalának hivatalos kérdései. Eredményed: <strong id="testScoreText" style="color:var(--accent-secondary);">0 / 10</strong></span>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="resetTest()">↺ Teszt újrakezdése</button>
+          </div>
+          <div id="testContainer"></div>
+        </div>
+
+        <!-- Tab 3: All Worked Problems & Essays -->
+        <div class="tab-panel" id="pTab-problems">
+          <div class="info-box" style="margin-top:0;">
+            Minden feladatnál először csak a szöveg jelenik meg. Próbáld meg önállóan kiszámolni, majd kattints a <strong>„Részletes megoldás megtekintése”</strong> gombra!
+          </div>
+          <div id="allProblemsContainer"></div>
+        </div>
+
+        <div class="module-nav-footer">
+          <button class="btn btn-outline" onclick="navigateToModule(4)">← Előző: 4. modul</button>
+          <button class="btn btn-primary" onclick="navigateToModule(0)">Vissza az Érettségi térképre ↑</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 1: KÉPLET- ÉS ADATGYŰJTEMÉNY
+       ======================================================================== -->
+  <div class="modal-backdrop" id="formulaModal">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="card-title">📖 Képlet- és adatgyűjtemény – Fizika az orvoslásban</h2>
+        <button class="modal-close" onclick="closeModal('formulaModal')">✕</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mennyiség / Jelenség</th><th>Képlet / Érték</th></tr></thead>
+          <tbody>
+            <tr><td>Fotonenergia</td><td><strong>E = h · f = h · c / λ</strong> (h = 6,63·10⁻³⁴ J·s)</td></tr>
+            <tr><td>Elektronvolt átszámítás</td><td><strong>1 eV = 1,6 · 10⁻¹⁹ J</strong> (1 MeV = 1,6·10⁻¹³ J)</td></tr>
+            <tr><td>Bomlási törvény &amp; Aktivitás</td><td><strong>N(t) = N₀ · 2⁻ᵗ/ᵀ</strong> • <strong>A = λ · N</strong> • <strong>λ = ln(2) / T</strong></td></tr>
+            <tr><td>Effektív felezési idő</td><td><strong>1 / T_eff = 1 / T_fiz + 1 / T_biol</strong></td></tr>
+            <tr><td>Elnyelt sugárdózis</td><td><strong>D = E / m</strong> • [D] = 1 Gy = 1 J/kg</td></tr>
+            <tr><td>MRI Larmor-frekvencia (proton)</td><td><strong>f = 42,6 MHz/T · B</strong> (1,5 T-nál 63,9 MHz)</td></tr>
+            <tr><td>PET annihiláció</td><td><strong>e⁺ + e⁻ → 2γ</strong> (180°, egyenként 511 keV)</td></tr>
+            <tr><td>Sugárdózisok (összehasonlítás)</td><td>Fogröntgen: 0,01 mSv • Mellkasröntgen: 0,02 mSv • CT: ~15 mSv</td></tr>
+            <tr><td>Főbb felezési idők</td><td>⁹⁹ᵐTc: 6 óra • ⁹⁹Mo: 67 óra • ¹⁸F: 110 perc • ¹³¹I: 8 nap • ³²P: 14,3 nap</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 2: HALADÁS NULLÁZÁSA MEGERŐSÍTÉS
+       ======================================================================== -->
+  <div class="modal-backdrop" id="resetModal">
+    <div class="modal-dialog sm">
+      <div class="modal-header">
+        <h2 class="card-title">Haladás nullázása</h2>
+        <button class="modal-close" onclick="closeModal('resetModal')">✕</button>
+      </div>
+      <p style="color:var(--text-secondary); font-size:0.92rem; margin-bottom:20px;">
+        Biztosan törölni szeretnéd az összes eddigi haladásodat, a kipróbált laborokat, a gyorsgyakorló és a teszt eredményeit? Ez a művelet nem vonható vissza.
+      </p>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn btn-outline btn-sm" onclick="closeModal('resetModal')">Mégse</button>
+        <button class="btn btn-danger btn-sm" id="confirmResetBtn">Igen, nullázás</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       JAVASCRIPT – APPLICATION LOGIC & INTERACTIVE SIMULATIONS
+       ======================================================================== -->
+  <script>
+    /* ========================================================================
+       1. STATE MANAGEMENT & LOCALSTORAGE
+       ======================================================================== */
+    const STORAGE_KEY = 'fizika_orvoslasban_v1';
+
+    const defaultState = {
+      theme: 'dark',
+      font: 'normal',
+      currentModule: 0,
+      visitedModules: [0],
+      completedLabs: [],
+      drillAnswers: {},   // { qIndex: selectedOption }
+      testAnswers: {},    // { qIndex: selectedIndex }
+      clinicalAnswers: {} // { caseIndex: selectedOption }
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+      } catch (e) {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { /* ignore quota errors */ }
+      updateProgressUI();
+    }
+
+    function markLabCompleted(labId) {
+      if (!state.completedLabs.includes(labId)) {
+        state.completedLabs.push(labId);
+        saveState();
+      }
+      const badge = document.getElementById('labStatus-' + labId);
+      if (badge) badge.textContent = '✓ Kipróbálva';
+    }
+
+    /* ========================================================================
+       2. DATA: DRILL (10), TEST (10), CLINICAL (5), WORKED PROBLEMS (7 + 2 ESSAYS)
+       ======================================================================== */
+    const drillData = [
+      { q: '1. Egy röntgencső gyorsítófeszültségét növelik. Hogyan változik a fékezési röntgenfotonok maximális energiája?', ans: 'Nő', exp: 'Az elektronok nagyobb mozgási energiát kapnak (E_max = e·U), így a fékezéskor keletkező fotonok maximális energiája nő.' },
+      { q: '2. CT-vizsgálat helyett hagyományos mellkasröntgent végeznek. Hogyan változik a pácienst érő sugárdózis?', ans: 'Csökken', exp: 'Egy felnőtt CT kb. 15 mSv, míg egy mellkasröntgen mindössze 0,02 mSv dózissal jár, tehát drasztikusan csökken.' },
+      { q: '3. Az MRI-készülék mágneses terét 1,5 T-ról 3 T-ra növelik. Hogyan változik a protonok precessziós (rezonancia) frekvenciája?', ans: 'Nő', exp: 'A Larmor-frekvencia egyenesen arányos a mágneses indukcióval (f = 42,6 MHz/T · B), így 63,9 MHz-ről 127,8 MHz-re nő.' },
+      { q: '4. A szervezetbe jutott izotóp biológiai kiürülése felgyorsul (T_biol csökken). Hogyan változik az effektív felezési idő (T_eff)?', ans: 'Csökken', exp: 'Mivel 1/T_eff = 1/T_fiz + 1/T_biol, ha T_biol csökken, akkor 1/T_biol nő, így T_eff csökken (gyorsabban ürül ki).' },
+      { q: '5. A technéciumgenerátorból 24 óra után kivonják a Tc-99m izotópot. Hogyan változik az anyaelem (Mo-99) fizikai felezési ideje?', ans: 'Nem változik', exp: 'A fizikai felezési idő magfizikai állandó (67 óra), külső kémiai vagy fizikai elválasztással nem befolyásolható.' },
+      { q: '6. A páciens nyugodt, csukott szemű pihenésből (alfa) mély alvásba (delta) merül. Hogyan változik az EEG agyhullámainak frekvenciája?', ans: 'Csökken', exp: 'Az alfa-hullámok 7–13 Hz-esek, míg a mély alvásra jellemző delta-hullámok 3,5 Hz alattiak.' },
+      { q: '7. Egy sebészeti CO₂-lézer teljesítményét növelve a szövet hőmérséklete 80 °C-ról 100 °C fölé emelkedik. Hogyan változik a szövet víztartalmának elgőzölési üteme?', ans: 'Nő', exp: '60–100 °C között kocsonyás összeolvadás történik, 100 °C felett azonban intenzív elgőzölés (vágás) indul meg.' },
+      { q: '8. Gamma-késes kezelésnél egy egészséges szövetrész távolabb van a fókuszponttól, mint a daganat. Hogyan változik az őt érő sugárdózis a daganatéhoz képest?', ans: 'Csökken', exp: 'A közel 200 sugárnyaláb csak a fókuszban összegződik; azon kívül csak egyedi, gyenge nyalábok haladnak át.' },
+      { q: '9. PET-vizsgálatnál megduplázzák a beadott F-18 izotóp aktivitását. Hogyan változik az egy-egy annihilációnál keletkező két gamma-foton közötti szög (180°)?', ans: 'Nem változik', exp: 'Az impulzusmegmaradás miatt a két 511 keV-es gamma-foton mindig pontosan 180°-ban, ellentétes irányban repül szét.' },
+      { q: '10. A pajzsmirigybe épült I-131 izotóp vizsgálata során 8 nap telik el. Hogyan változik a készítmény aktivitása?', ans: 'Csökken', exp: 'A jód-131 fizikai felezési ideje 8 nap, így ennyi idő alatt az aktivitása legalább a felére csökken.' }
+    ];
+
+    const testData = [
+      {
+        q: '1. Sugárvédelem: A) doziméter, B) ólomkötény, C) üvegszita mögötti távirányítás. Melyiket alkalmazza: I. kórházi röntgenasszisztens, II. gamma-izotóppal kísérletező tudós, III. atomerőmű primer köri dolgozója?',
+        opts: ['A) I. B), II. C), III. A)', 'B) I. C), II. B), III. A)', 'C) I. A), II. C), III. B)', 'D) I. A), II. B), III. C)'],
+        ans: 0,
+        exp: 'A röntgenasszisztens ólomkötényt (B), a gamma-forrással dolgozó tudós vastag árnyékolás mögötti távirányítást (C), az atomerőművi dolgozó pedig dozimétert (A) visel.'
+      },
+      {
+        q: '2. Melyik izotóp használható orvosi nyomjelzőként? (A: α, 4 perc | B: γ, 5 év | C: β, 12 év | D: γ, 6 óra)',
+        opts: ['A) Az A jelű, mert rövid a felezési ideje.', 'B) A D jelű, mert gamma-sugárzó és ideális a 6 órás felezési idő.', 'C) A C jelű, mert a béta-sugárzás előnyös.', 'D) A B jelű, mert gamma-sugárzó.'],
+        ans: 1,
+        exp: 'A D jelű izotóp (a Tc-99m paraméterei) tiszta gamma-sugárzó és 6 órás felezési ideje ideális a diagnosztikához.'
+      },
+      {
+        q: '3. Milyen sugárzásos módszerrel csökkenthető hatékonyan a sáskarajok száma?',
+        opts: ['A) Nőstények sterilizálása és szabadon engedése.', 'B) Hím egyedek besugárzása (sterilizálása) és szabadon engedése, mert egy hím több nősténnyel párosodik.', 'C) Csak a teljes rovarirtás lehet megoldás.', 'D) A sterilizálás nem alkalmazható.'],
+        ans: 1,
+        exp: 'A sterilizált hímek több nősténnyel párosodnak, így a nőstények életképtelen petéket raknak le, ami drasztikusan csökkenti a populációt.'
+      },
+      {
+        q: '4. Egy agysebész a daganat helyét kívánja megállapítani az anyagcsere alapján. Melyik eljárást választja?',
+        opts: ['A) A rákos sejtek gyorsabb anyagcseréje miatt a nyomjelző feldúsul a daganatban → PET-eljárás.', 'B) A gyorsabb anyagcsere miatt → komputertomográf (CT).', 'C) Lokalizált hagyományos röntgensugár.'],
+        ans: 0,
+        exp: 'A PET a sejtek funkcionális működését (fokozott glükóz-anyagcseréjét) mutatja ki.'
+      },
+      {
+        q: '5. Melyik állítás HAMIS a fékezési röntgensugárzással kapcsolatban?',
+        opts: ['A) A fékezési röntgensugárzás spektruma folytonos.', 'B) A röntgensugárzás elektromágneses hullám.', 'C) A lefékeződő elektronok mozgási energiája alakul át fotonenergiává.', 'D) A fékezési röntgensugárzás teljesítménye fordítottan arányos a gyorsítófeszültséggel.'],
+        ans: 3,
+        exp: 'A D állítás hamis: nagyobb gyorsítófeszültségnél az elektronok energiája és a röntgensugárzás teljesítménye is NŐ, nem pedig fordítottan arányos.'
+      },
+      {
+        q: '6. Válassza ki a HAMIS állítást a radioaktív nyomjelző izotópok követelményei közül!',
+        opts: ['A) Lehetőleg γ-sugárzást használjanak, kis α- és β-összetevővel.', 'B) Elegendően rövid, de a vizsgálathoz elég hosszú felezési idő.', 'C) A szervezet egyes szerveiben egyenletesen halmozódjon fel.', 'D) A γ-fotonok energiája legyen jól detektálható gamma-kamerával.'],
+        ans: 2,
+        exp: 'A C állítás hamis: a nyomjelzőnek NEM egyenletesen, hanem célzottan a vizsgálandó szervben kell felhalmozódnia.'
+      },
+      {
+        q: '7. Mik az ultrahangos vizsgálat előnyei?',
+        opts: ['A) Nincsenek ismert mellékhatások, olcsó és gyors eljárás.', 'B) Nagyon drága és gyors eljárás.', 'C) Gyakori és nagy mellékhatásai ismertek.', 'D) Hosszú vizsgálati időtartam és olcsó eljárás.'],
+        ans: 0,
+        exp: 'Az ultrahang nemionizáló mechanikai hullám, káros mellékhatása nincs, olcsó és gyorsan elvégezhető.'
+      },
+      {
+        q: '8. Miért előnyös a ⁹⁹ᵐTc-izotóp használata az orvosi diagnosztikában?',
+        opts: ['A) Csak γ-sugárzást emittál, amely csak részben nyelődik el a szövetekben, és jól detektálható.', 'B) A γ mellett α-sugárzást is kibocsát.', 'C) Jelentős α- és β-sugárzást bocsát ki.', 'D) Mindhárom sugárzást kibocsátja.'],
+        ans: 0,
+        exp: 'A ⁹⁹ᵐTc tiszta gamma-sugárzó (140 keV), így kis szöveti károsodás mellett kívülről jól detektálható.'
+      },
+      {
+        q: '9. Miért előnyös a PET/CT hibrid berendezés használata?',
+        opts: ['A) Csak a szervek felépítését vizsgálja.', 'B) Csak a szervek működését vizsgálja.', 'C) Egyszerre biztosítja a PET nagy érzékenységét és a CT magas lokalizálási megbízhatóságát.', 'D) Egyfotonos eljárással működik.'],
+        ans: 2,
+        exp: 'A PET/CT egyesíti a PET funkcionális érzékenységét a CT pontos anatómiai térképezésével.'
+      },
+      {
+        q: '10. Melyik állítás IGAZ a karakterisztikus röntgensugárzásra?',
+        opts: ['A) Spektruma folytonos.', 'B) Maximális frekvenciáját a gyorsítófeszültség határozza meg.', 'C) Csak meghatározott frekvenciájú (vonalas) sugarak találhatók benne.', 'D) Az EM-spektrum egy tetszőleges tartományát alkotja.'],
+        ans: 2,
+        exp: 'A karakterisztikus röntgensugárzás az anód anyagának atomi energiaszintjeire jellemző, diszkrét (meghatározott) frekvenciákból áll.'
+      }
+    ];
+
+    const clinicalCases = [
+      { text: '1. Várandós kismama magzatának fejlődését kell rendszeresen ellenőrizni.', opts: ['Ultrahang', 'CT', 'PET/CT'], ans: 'Ultrahang', exp: 'Nincs ionizáló sugárzás, nincs ismert mellékhatás, bármikor megismételhető.' },
+      { text: '2. Sürgősségi balesetnél gyorsan fel kell térképezni a koponya- és csonttöréseket.', opts: ['MRI', 'CT', 'Ultrahang'], ans: 'CT', exp: 'A CT gyors (~10 perc) és a csontokról kiváló 3D-s képfelbontást ad.' },
+      { text: '3. Gerincsérv és agyi lágyrészek részletes vizsgálata ionizáló sugárzás nélkül.', opts: ['MRI', 'CT', 'Gamma-kamera'], ans: 'MRI', exp: 'Az MRI nemionizáló, és a lágy szövetekről (víztartalom) adja a legjobb kontrasztot.' },
+      { text: '4. Korai daganat fokozott anyagcseréjének és pontos anatómiai helyének kimutatása.', opts: ['Ultrahang', 'PET/CT', 'EKG'], ans: 'PET/CT', exp: 'A PET kimutatja a forró gócot (glükózfelvétel), a CT pedig pontosan lokalizálja.' },
+      { text: '5. A nyaki erekben a vér áramlási sebességének és irányának mérése.', opts: ['Doppler-ultrahang', 'CT', 'Endoszkóp'], ans: 'Doppler-ultrahang', exp: 'A vér alakos elemeiről visszaverődő ultrahang frekvenciaeltolódásából (Doppler-elv) mérhető az áramlás.' }
+    ];
+
+    const workedProblems = [
+      {
+        id: 'p1', module: 2, tag: '1. számítási feladat • Kormeghatározás',
+        title: 'Hevesy György kőzetkormeghatározása (²³⁸U / ²⁰⁶Pb)',
+        statement: 'A radioaktív nyomjelzés felfedezője, Hevesy György egy urántartalmú kőzet életkorát az alapján határozta meg, hogy a benne lévő ²³⁸U- és ²⁰⁶Pb-atomok aránya 2 : 3 volt. Hány éves volt a kőzet, ha a ²³⁸U felezési ideje T = 4,51 · 10⁹ év?',
+        solution: `
+          <div class="sol-step"><div class="sol-step-title">1. Adatok és értelmezés</div>
+            N(²³⁸U) : N(²⁰⁶Pb) = 2 : 3, T = 4,51 · 10⁹ év.<br/>
+            Mivel minden elbomlott ²³⁸U atomágból végül 1 db stabil ²⁰⁶Pb atom keletkezik, a kezdeti uránatomok száma: N₀ = N(U) + N(Pb) = 2 + 3 = 5 egység.
+          </div>
+          <div class="sol-step"><div class="sol-step-title">2. Felhasznált összefüggés</div>
+            N / N₀ = 2⁻ᵗ/ᵀ  ⇒  2/5 = 0,4 = 2⁻ᵗ/ᵀ  ⇒  2ᵗ/ᵀ = 2,5
+          </div>
+          <div class="sol-step"><div class="sol-step-title">3. Részletes számítás</div>
+            t / T = log₂(2,5) = ln(2,5) / ln(2) ≈ 0,9163 / 0,6931 ≈ 1,3219<br/>
+            t = 1,3219 · 4,51 · 10⁹ év ≈ 5,96 · 10⁹ év.
+          </div>
+          <div class="sol-result">Végeredmény: A kőzet kora kb. 5,96 · 10⁹ év (5,96 milliárd év).</div>
+        `
+      },
+      {
+        id: 'p2', module: 1, tag: '2. számítási feladat • Sugárdózis',
+        title: 'Élelmiszer tartósítása röntgensugárzással (2000 Gy)',
+        statement: 'Ha a nyers hús 2000 Gy röntgensugárdózist nyel el, elpusztulnak benne a baktériumok. a) Hány 5 MeV energiájú röntgenfotont kell egy 30 dkg tömegű hússzeletnek elnyelnie a 2000 Gy-es dózishoz? b) Mennyivel növeli meg a hús hőmérsékletét az elnyelt energia? (c = 4200 J/(kg·°C), 1 eV = 1,6 · 10⁻¹⁹ J)',
+        solution: `
+          <div class="sol-step"><div class="sol-step-title">1. Adatok</div>
+            D = 2000 Gy = 2000 J/kg; m = 30 dkg = 0,3 kg; E_f = 5 MeV = 5·10⁶ · 1,6·10⁻¹⁹ J = 8 · 10⁻¹³ J; c = 4200 J/(kg·°C).
+          </div>
+          <div class="sol-step"><div class="sol-step-title">2. a) Elnyelt energia és fotonok száma</div>
+            E_össz = D · m = 2000 J/kg · 0,3 kg = 600 J.<br/>
+            N = E_össz / E_f = 600 J / (8 · 10⁻¹³ J) = 7,5 · 10¹⁴ db foton.
+          </div>
+          <div class="sol-step"><div class="sol-step-title">3. b) Hőmérséklet-emelkedés</div>
+            E_össz = c · m · ΔT  ⇒  ΔT = E_össz / (c · m) = D / c = 2000 / 4200 ≈ 0,476 °C ≈ 0,48 °C.
+          </div>
+          <div class="sol-result">Végeredmény: a) N = 7,5 · 10¹⁴ foton; b) ΔT ≈ 0,48 °C.</div>
+        `
+      },
+      {
+        id: 'p3', module: 2, tag: '3. számítási feladat • Pajzsmirigy ¹³¹I',
+        title: 'Jód-131 készítmény aktivitása a pajzsmirigyben',
+        statement: 'Pajzsmirigy vizsgálatához 6 · 10⁻⁸ mg radioaktív ¹³¹I jódizotópot használnak (T = 8 nap). a) Mekkora a kezdeti aktivitás? b) Mennyi az aktivitás 5 nap múlva? c) Mennyi idő múlva lesz az aktivitás kisebb a kezdeti 10%-ánál?',
+        solution: `
+          <div class="sol-step"><div class="sol-step-title">1. Adatok és atomok száma</div>
+            m = 6 · 10⁻⁸ mg = 6 · 10⁻¹¹ g; M = 131 g/mol; N_A = 6 · 10²³ 1/mol; T = 8 nap = 8 · 86400 s = 691 200 s.<br/>
+            N₀ = (m / M) · N_A = (6·10⁻¹¹ / 131) · 6·10²³ ≈ 2,75 · 10¹¹ atom (pontosabb N_A = 6,022·10²³ esetén 2,76 · 10¹¹).
+          </div>
+          <div class="sol-step"><div class="sol-step-title">2. a) Kezdeti aktivitás</div>
+            λ = ln(2) / T = 0,6931 / 691 200 s ≈ 1,003 · 10⁻⁶ s⁻¹.<br/>
+            A₀ = λ · N₀ ≈ 1,003·10⁻⁶ · 2,76·10¹¹ ≈ 2,77 · 10⁵ Bq (277 kBq).
+          </div>
+          <div class="sol-step"><div class="sol-step-title">3. b) Aktivitás 5 nap múlva</div>
+            A(5) = A₀ · 2⁻⁵/⁸ = 2,77·10⁵ · 0,6484 ≈ 1,79 · 10⁵ Bq (179 kBq).
+          </div>
+          <div class="sol-step"><div class="sol-step-title">4. c) Mikor csökken 10% alá?</div>
+            A / A₀ = 0,1 = 2⁻ᵗ/⁸  ⇒  2ᵗ/⁸ = 10  ⇒  t = 8 · log₂(10) ≈ 8 · 3,322 ≈ 26,6 nap.
+          </div>
+          <div class="sol-result">Végeredmény: a) A₀ ≈ 277 kBq; b) A(5) ≈ 179 kBq; c) t &gt; 26,6 nap.</div>
+        `
+      },
+      {
+        id: 'p4', module: 2, tag: '4. számítási feladat • Foszfor-32',
+        title: '³²P izotóp aktivitásának csökkenése',
+        statement: 'Az orvosi laboratóriumba beszállított ³²₁₅P foszforizotóp aktivitása 5 · 10⁶ Bq (T = 14,3 nap). Mennyi idő múlva lesz az izotóp aktivitása 2 · 10⁵ Bq?',
+        solution: `
+          <div class="sol-step"><div class="sol-step-title">1. Adatok</div>
+            A₀ = 5 · 10⁶ Bq; A = 2 · 10⁵ Bq; T = 14,3 nap.
+          </div>
+          <div class="sol-step"><div class="sol-step-title">2. Számítás</div>
+            A₀ / A = (5 · 10⁶) / (2 · 10⁵) = 25 = 2ᵗ/ᵀ<br/>
+            t / T = log₂(25) = ln(25) / ln(2) ≈ 3,2189 / 0,6931 ≈ 4,644<br/>
+            t = 4,644 · 14,3 nap ≈ 66,4 nap.
+          </div>
+          <div class="sol-result">Végeredmény: t ≈ 66,4 nap múlva.</div>
+        `
+      },
+      {
+        id: 'p5', module: 3, tag: '5. számítási feladat • Sugárvédelem',
+        title: 'Autóbuszon ülő utas sugárdózisának becslése',
+        statement: 'Egy 80 kg-os utas 0,5 m-re ül egy 25 MBq aktivitású izotóppal kezelt betegtől. A 356 keV-es fotonok negyede hagyja el a beteg testét, és az utas 1 m²-es felületére eső fotonok negyede nyelődik el benne. Mekkora sugárdózist kap 15 perc alatt?',
+        solution: `
+          <div class="sol-step"><div class="sol-step-title">1. Összes bomlás 15 perc alatt</div>
+            t = 15 perc = 900 s; A = 25 · 10⁶ Bq.<br/>
+            N_össz = A · t = 25·10⁶ · 900 = 2,25 · 10¹⁰ foton.
+          </div>
+          <div class="sol-step"><div class="sol-step-title">2. Geometriai arány és elnyelés</div>
+            A betegből kilép: 1/4 rész.<br/>
+            Az r = 0,5 m sugarú gömb felülete: A_gömb = 4πr² = 4π · 0,25 = π ≈ 3,14 m². Az utasra eső arány: 1 / π.<br/>
+            Az utasban elnyelődik ennek 1/4-e:<br/>
+            N_elnyelt = 2,25·10¹⁰ · (1/4) · (1/π) · (1/4) ≈ 4,48 · 10⁸ foton.
+          </div>
+          <div class="sol-step"><div class="sol-step-title">3. Elnyelt energia és dózis</div>
+            E_f = 356 · 10³ · 1,6 · 10⁻¹⁹ J = 5,696 · 10⁻¹⁴ J.<br/>
+            E = N_elnyelt · E_f ≈ 4,48·10⁸ · 5,696·10⁻¹⁴ ≈ 2,55 · 10⁻⁵ J.<br/>
+            D = E / m = 2,55·10⁻⁵ / 80 ≈ 3,19 · 10⁻⁷ Gy ≈ 0,32 μGy (γ-sugárnál ≈ 0,32 μSv).
+          </div>
+          <div class="sol-result">Végeredmény: D ≈ 0,32 μGy (elhanyagolható, biztonságos érték).</div>
+        `
+      },
+      {
+        id: 'p6', module: 3, tag: '6. számítási feladat • Belső sugárterápia',
+        title: 'Daganatba ültetett ³²P tok elnyelt energiája',
+        statement: 'Egy daganatba ültetett ³²P tok kezdeti aktivitása 6 MBq, a fotonok átlagos energiája 680 keV, 60%-uk nyelődik el a daganatban. Mekkora az elnyelt összes energia 12 nap alatt? (T = 14,3 nap)',
+        solution: `
+          <div class="sol-step"><div class="sol-step-title">1. Kezdeti atomok száma (N₀)</div>
+            T = 14,3 · 86400 s = 1,2355 · 10⁶ s; λ = ln(2)/T ≈ 5,61 · 10⁻⁷ s⁻¹.<br/>
+            N₀ = A₀ / λ = (6 · 10⁶) / (5,61 · 10⁻⁷) ≈ 1,07 · 10¹³ atom.
+          </div>
+          <div class="sol-step"><div class="sol-step-title">2. 12 nap alatt elbomlott atomok (ΔN)</div>
+            ΔN = N₀ · (1 - 2⁻¹²/¹⁴'³) = 1,07·10¹³ · (1 - 0,559) ≈ 4,72 · 10¹² bomlás.
+          </div>
+          <div class="sol-step"><div class="sol-step-title">3. Elnyelt energia</div>
+            E_f = 680 · 10³ · 1,6 · 10⁻¹⁹ J = 1,088 · 10⁻¹³ J.<br/>
+            E_elnyelt = 0,6 · ΔN · E_f = 0,6 · 4,72·10¹² · 1,088·10⁻¹³ ≈ 0,308 J ≈ 0,31 J.
+          </div>
+          <div class="sol-result">Végeredmény: E_elnyelt ≈ 0,31 J.</div>
+        `
+      },
+      {
+        id: 'p7', module: 3, tag: '7. számítási feladat • PET izotóp',
+        title: 'Fluor-18 (¹⁸F) oldat tömege és aktivitása 24 óra múlva',
+        statement: 'Egy orvosi ¹⁸F fluorizotóp-oldat aktivitása 250 MBq, felezési ideje 120 perc. a) Számítsa ki a 250 MBq aktivitású izotóp tömegét! b) Mennyi lesz az aktivitás 24 óra múlva?',
+        solution: `
+          <div class="sol-step"><div class="sol-step-title">1. a) Izotóp tömege</div>
+            T = 120 perc = 7200 s; λ = ln(2) / 7200 ≈ 9,627 · 10⁻⁵ s⁻¹.<br/>
+            N₀ = A₀ / λ = (250 · 10⁶) / (9,627 · 10⁻⁵) ≈ 2,597 · 10¹² atom.<br/>
+            m = (N₀ / N_A) · M = (2,597·10¹² / 6,022·10²³) · 18 g ≈ 7,76 · 10⁻¹¹ g (77,6 pikogramm).
+          </div>
+          <div class="sol-step"><div class="sol-step-title">2. b) Aktivitás 24 óra múlva</div>
+            T = 2 óra ⇒ 24 óra = 12 felezési idő.<br/>
+            A = A₀ / 2¹² = 250 MBq / 4096 ≈ 0,061 MBq = 61,0 kBq.
+          </div>
+          <div class="sol-result">Végeredmény: a) m ≈ 7,76 · 10⁻¹¹ g; b) A ≈ 61,0 kBq.</div>
+        `
+      },
+      {
+        id: 'e1', module: 5, tag: 'Emelt szintű érettségi esszé • 2021',
+        title: 'A ruténium-106 bomlása (a–i részfeladatok)',
+        statement: 'Szövegértés és magfizikai elemzés a levegőben kimutatott mesterséges Ru-106 (T = 374 nap) izotópról, annak Rh-106 leányeleméről és orvosi (szemlencse-daganat) alkalmazásáról.',
+        solution: `
+          <div class="sol-step"><strong>a)</strong> α-bomlás: ⁴₂He mag; β⁻-bomlás: elektron + antineutrínó; β⁺-bomlás: pozitron + neutrínó; γ-sugárzás: nagy energiájú foton.</div>
+          <div class="sol-step"><strong>b)</strong> Felezési idő: az az időtartam, amely alatt a radioaktív atommagok száma (és az aktivitás) a felére csökken.</div>
+          <div class="sol-step"><strong>c)</strong> Aktivitáskoncentráció (Bq/m³): egységnyi térfogatú levegőben másodpercenként bekövetkező bomlások száma.</div>
+          <div class="sol-step"><strong>d)</strong> A Föld kora ~4,5 milliárd év; a 374 napos (kb. 1 éves) felezési idő miatt az esetleges ős-Ru-106 már régen teljesen elbomlott, így csak mesterségesen keletkezhet.</div>
+          <div class="sol-step"><strong>e)</strong> Leányelem a bomlás során keletkező új atommag. A Ru-106 leányeleme a ródium-106 (¹⁰⁶₄₅Rh).</div>
+          <div class="sol-step"><strong>f)</strong> Béta-mínusz bomlás: <strong>¹⁰⁶₄₅Rh → ¹⁰⁶₄₆Pd + ⁰₋₁e + ν̄</strong>.</div>
+          <div class="sol-step"><strong>g)</strong> Atomreaktorban az urán maghasadása sokféle hasadási terméket (pl. I-131, Cs-137, Sr-90) hoz létre; ha reaktorbaleset történt volna, ezek is megjelentek volna a levegőben.</div>
+          <div class="sol-step"><strong>h)</strong> A gyorsan osztódó daganatos sejtek sugárérzékenyebbek, mint az egészséges sejtek, így célzott sugárzással elpusztíthatók.</div>
+          <div class="sol-result"><strong>i)</strong> 2¹⁰ = 1024 ≈ 1000, tehát kb. 10 felezési idő kell: t ≈ 10 · 374 nap = 3740 nap ≈ 10,2 év.</div>
+        `
+      },
+      {
+        id: 'e2', module: 5, tag: 'Emelt szintű érettségi esszé • 2016',
+        title: 'A radioaktív sugárzás élettani vonatkozásai',
+        statement: 'Aktivitás, természetes és mesterséges háttérsugárzás, sugárvédelem, űrhajósok és bányászok terhelése, külső/belső források, Gy vs. Sv, orvosi és nem orvosi alkalmazások.',
+        solution: `
+          <div class="sol-step"><strong>Aktivitás:</strong> A = ΔN / Δt, másodpercenkénti bomlások száma, mértékegysége a becquerel (1 Bq = 1/s).</div>
+          <div class="sol-step"><strong>Háttérsugárzás:</strong> Természetes: kozmikus sugárzás, kőzetek (radon gáz), szervezetünkben lévő ⁴⁰K és ¹⁴C. Mesterséges: orvosi röntgen/CT, korábbi kísérleti robbantások.</div>
+          <div class="sol-step"><strong>Sugárvédelem:</strong> Az ionizáló sugárzás DNS-károsodást, mutációt, rákot okozhat. Védekezés: távolság növelése, idő csökkentése, árnyékolás (ólomkötény, betonfal).</div>
+          <div class="sol-step"><strong>Űrhajósok &amp; bányászok:</strong> Űrhajósokat nem védi a légkör a kozmikus sugárzástól; bányászokat a zárt térben felgyülemlő radioaktív radon (²²²Rn) gáz belélegzése terheli.</div>
+          <div class="sol-step"><strong>Külső vs. belső forrás:</strong> Külső: röntgencső, kozmikus sugárzás. Belső: táplálékkal/belégzéssel bejutott izotópok (pl. ⁴⁰K, radon, nyomjelző ¹³¹I).</div>
+          <div class="sol-step"><strong>Elnyelt dózis vs. Dózisegyenérték:</strong> Elnyelt dózis D = E/m [Gy = J/kg]. Dózisegyenérték H = Q · D [Sv], amely a sugárzás típusának biológiai hatékonyságát (Q minőségi tényező, pl. α-nál 20, γ-nál 1) is figyelembe veszi.</div>
+          <div class="sol-result"><strong>Alkalmazások:</strong> Orvosi: PET/CT diagnosztika, gamma-kés/sugárterápia. Nem orvosi: radiokarbon kormeghatározás, élelmiszer-tartósítás, ipari anyagvizsgálat.</div>
+        `
+      }
+    ];
+
+    /* ========================================================================
+       3. NAVIGATION, THEME, FONT & PROGRESS UI
+       ======================================================================== */
+    function navigateToModule(idx) {
+      state.currentModule = idx;
+      if (!state.visitedModules.includes(idx)) {
+        state.visitedModules.push(idx);
+      }
+      saveState();
+
+      document.querySelectorAll('.module-section').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById('module-' + idx);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.module) === idx);
+      });
+
+      closeMobileSidebar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // Redraw canvases for visible module
+      setTimeout(redrawAllCanvases, 60);
+    }
+
+    function jumpToPracticeTab(tabName) {
+      navigateToModule(5);
+      switchPracticeTab(tabName);
+    }
+
+    function switchPracticeTab(tabName) {
+      ['drill', 'test', 'problems'].forEach(t => {
+        document.getElementById('pTab-' + t).classList.toggle('active', t === tabName);
+        document.getElementById('pTabBtn-' + t).classList.toggle('active', t === tabName);
+      });
+    }
+
+    function switchLabTab(labPrefix, tabId, btn) {
+      const parent = btn.closest('.lab-card');
+      parent.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      parent.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(labPrefix + '-' + tabId).classList.add('active');
+      setTimeout(redrawAllCanvases, 40);
+    }
+
+    function updateProgressUI() {
+      const modCount = state.visitedModules.length;
+      const labCount = state.completedLabs.length;
+      const drillCorrect = Object.keys(state.drillAnswers).filter(i => state.drillAnswers[i] === drillData[i].ans).length;
+      const testCorrect = Object.keys(state.testAnswers).filter(i => state.testAnswers[i] === testData[i].ans).length;
+
+      const totalUnits = 6 + 5; // 6 modules + 5 labs
+      const pct = Math.round(((modCount + labCount) / totalUnits) * 100);
+
+      document.getElementById('sidebarPct').textContent = pct + '%';
+      document.getElementById('sidebarProgressFill').style.width = pct + '%';
+      document.getElementById('sidebarProgressDetail').textContent = `${modCount}/6 modul • ${labCount}/5 labor`;
+
+      document.getElementById('kpiModules').textContent = modCount;
+      document.getElementById('kpiLabs').textContent = labCount;
+      document.getElementById('kpiTestScore').textContent = Object.keys(state.testAnswers).length ? testCorrect : '—';
+      document.getElementById('kpiDrillScore').textContent = Object.keys(state.drillAnswers).length ? drillCorrect : '—';
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const m = Number(btn.dataset.module);
+        btn.classList.toggle('visited', state.visitedModules.includes(m));
+      });
+
+      [1, 2, 3, 4, 5].forEach(id => {
+        const b = document.getElementById('labStatus-' + id);
+        if (b) b.textContent = state.completedLabs.includes(id) ? '✓ Kipróbálva' : 'Kipróbálásra vár';
+      });
+    }
+
+    function applyThemeAndFont() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.documentElement.setAttribute('data-font', state.font);
+      document.getElementById('themeToggleBtn').textContent = state.theme === 'dark' ? '☀️ Világos mód' : '🌙 Sötét mód';
+      document.getElementById('fontToggleBtn').textContent = state.font === 'normal' ? 'Betű: Normál' : 'Betű: Nagy';
+      setTimeout(redrawAllCanvases, 40);
+    }
+
+    /* Sidebar mobile controls */
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    document.getElementById('hamburgerBtn').addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('open');
+    });
+    function closeMobileSidebar() {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('open');
+    }
+    overlay.addEventListener('click', closeMobileSidebar);
+
+    /* Modals */
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    document.getElementById('openFormulaModalBtn').addEventListener('click', () => openModal('formulaModal'));
+    document.getElementById('openResetModalBtn').addEventListener('click', () => openModal('resetModal'));
+    document.getElementById('confirmResetBtn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = structuredClone(defaultState);
+      applyThemeAndFont();
+      renderDrill();
+      renderTest();
+      renderClinicalCases();
+      navigateToModule(0);
+      closeModal('resetModal');
+    });
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyThemeAndFont();
+    });
+
+    document.getElementById('fontToggleBtn').addEventListener('click', () => {
+      state.font = state.font === 'normal' ? 'large' : 'normal';
+      saveState();
+      applyThemeAndFont();
+    });
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => navigateToModule(Number(btn.dataset.module)));
+    });
+
+    /* ========================================================================
+       4. RENDER WORKED PROBLEMS (COLLAPSIBLE SOLUTIONS)
+       ======================================================================== */
+    function createProblemHTML(p, prefix) {
+      const uid = prefix + '_' + p.id;
+      return `
+        <div class="problem-card">
+          <div class="problem-header">
+            <h3 class="card-title" style="font-size:1.04rem;">${p.title}</h3>
+            <span class="problem-tag">${p.tag}</span>
+          </div>
+          <p class="problem-statement">${p.statement}</p>
+          <button class="solution-toggle-btn" id="btn-${uid}" onclick="toggleSolution('${uid}')">
+            👁️ Részletes megoldás megtekintése
+          </button>
+          <div class="solution-body" id="sol-${uid}">
+            ${p.solution}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleSolution(uid) {
+      const sol = document.getElementById('sol-' + uid);
+      const btn = document.getElementById('btn-' + uid);
+      const isOpen = sol.classList.toggle('open');
+      btn.textContent = isOpen ? '🙈 Megoldás elrejtése' : '👁️ Részletes megoldás megtekintése';
+    }
+
+    function renderAllWorkedProblems() {
+      document.getElementById('m1-problem-slot').innerHTML = workedProblems.filter(p => p.module === 1).map(p => createProblemHTML(p, 'm1')).join('');
+      document.getElementById('m2-problem-slot').innerHTML = workedProblems.filter(p => p.module === 2).map(p => createProblemHTML(p, 'm2')).join('');
+      document.getElementById('m3-problem-slot').innerHTML = workedProblems.filter(p => p.module === 3).map(p => createProblemHTML(p, 'm3')).join('');
+      document.getElementById('allProblemsContainer').innerHTML = workedProblems.map(p => createProblemHTML(p, 'all')).join('');
+    }
+
+    /* ========================================================================
+       5. RENDER DRILL, TEST & CLINICAL CASES
+       ======================================================================== */
+    function renderDrill() {
+      const container = document.getElementById('drillContainer');
+      const choices = ['Nő', 'Csökken', 'Nem változik'];
+      container.innerHTML = drillData.map((item, idx) => {
+        const chosen = state.drillAnswers[idx];
+        const isCorrect = chosen === item.ans;
+        return `
+          <div class="quiz-item">
+            <div class="quiz-q">${item.q}</div>
+            <div class="drill-options">
+              ${choices.map(ch => {
+                let cls = 'opt-btn';
+                if (chosen) {
+                  if (ch === item.ans) cls += ' correct';
+                  else if (ch === chosen) cls += ' wrong';
+                }
+                return `<button class="${cls}" ${chosen ? 'disabled' : ''} onclick="answerDrill(${idx}, '${ch}')">${ch}</button>`;
+              }).join('')}
+            </div>
+            <div class="quiz-feedback ${chosen ? 'show ' + (isCorrect ? 'ok' : 'err') : ''}">
+              ${chosen ? (isCorrect ? '✅ Helyes! ' : '❌ Nem egészen. Helyes válasz: <strong>' + item.ans + '</strong>. ') + item.exp : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      const correctCount = Object.keys(state.drillAnswers).filter(i => state.drillAnswers[i] === drillData[i].ans).length;
+      document.getElementById('drillScoreText').textContent = `${correctCount} / 10`;
+    }
+
+    function answerDrill(idx, choice) {
+      state.drillAnswers[idx] = choice;
+      saveState();
+      renderDrill();
+    }
+
+    function resetDrill() {
+      state.drillAnswers = {};
+      saveState();
+      renderDrill();
+    }
+
+    function renderTest() {
+      const container = document.getElementById('testContainer');
+      container.innerHTML = testData.map((item, idx) => {
+        const chosen = state.testAnswers[idx];
+        const answered = chosen !== undefined;
+        const isCorrect = chosen === item.ans;
+        return `
+          <div class="quiz-item">
+            <div class="quiz-q">${item.q}</div>
+            <div class="mcq-options">
+              ${item.opts.map((opt, oIdx) => {
+                let cls = 'opt-btn';
+                if (answered) {
+                  if (oIdx === item.ans) cls += ' correct';
+                  else if (oIdx === chosen) cls += ' wrong';
+                }
+                return `<button class="${cls}" ${answered ? 'disabled' : ''} onclick="answerTest(${idx}, ${oIdx})">${opt}</button>`;
+              }).join('')}
+            </div>
+            <div class="quiz-feedback ${answered ? 'show ' + (isCorrect ? 'ok' : 'err') : ''}">
+              ${answered ? (isCorrect ? '✅ Helyes! ' : '❌ Hibás válasz. ') + item.exp : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      const correctCount = Object.keys(state.testAnswers).filter(i => state.testAnswers[i] === testData[i].ans).length;
+      document.getElementById('testScoreText').textContent = `${correctCount} / 10`;
+    }
+
+    function answerTest(idx, oIdx) {
+      state.testAnswers[idx] = oIdx;
+      saveState();
+      renderTest();
+    }
+
+    function resetTest() {
+      state.testAnswers = {};
+      saveState();
+      renderTest();
+    }
+
+    function renderClinicalCases() {
+      const container = document.getElementById('clinicalCasesContainer');
+      container.innerHTML = clinicalCases.map((c, idx) => {
+        const chosen = state.clinicalAnswers[idx];
+        const isCorrect = chosen === c.ans;
+        return `
+          <div class="quiz-item" style="margin-bottom:10px;">
+            <div class="quiz-q" style="font-size:0.9rem;">${c.text}</div>
+            <div class="drill-options">
+              ${c.opts.map(opt => {
+                let cls = 'opt-btn';
+                if (chosen) {
+                  if (opt === c.ans) cls += ' correct';
+                  else if (opt === chosen) cls += ' wrong';
+                }
+                return `<button class="${cls}" ${chosen ? 'disabled' : ''} onclick="answerClinical(${idx}, '${opt}')">${opt}</button>`;
+              }).join('')}
+            </div>
+            <div class="quiz-feedback ${chosen ? 'show ' + (isCorrect ? 'ok' : 'err') : ''}">
+              ${chosen ? (isCorrect ? '✅ Helyes döntés! ' : '❌ A javasolt eljárás: <strong>' + c.ans + '</strong>. ') + c.exp : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function answerClinical(idx, opt) {
+      state.clinicalAnswers[idx] = opt;
+      markLabCompleted(5);
+      saveState();
+      renderClinicalCases();
+    }
+
+    /* ========================================================================
+       6. CANVAS HELPER (DPI-AWARE)
+       ======================================================================== */
+    function prepCanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return null;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      return { ctx, w: rect.width, h: rect.height };
+    }
+
+    function getColors() {
+      const dark = state.theme === 'dark';
+      return {
+        text: dark ? '#e2e8f0' : '#0f172a',
+        muted: dark ? '#94a3b8' : '#475569',
+        grid: dark ? '#1e293b' : '#e2e8f0',
+        bg: dark ? '#0f1524' : '#f8fafc',
+        primary: '#6366f1',
+        secondary: '#10b981',
+        amber: '#f59e0b',
+        danger: '#ef4444',
+        cyan: '#06b6d4'
+      };
+    }
+
+    /* ========================================================================
+       7. LAB 1: EM SPECTRUM & GAMMA KNIFE
+       ======================================================================== */
+    function drawEmSpectrum() {
+      const c = prepCanvas(document.getElementById('emCanvas'));
+      if (!c) return;
+      const { ctx, w, h } = c;
+      const col = getColors();
+      const exp = parseFloat(document.getElementById('emSlider').value);
+
+      // Gradient bar
+      const grad = ctx.createLinearGradient(20, 0, w - 20, 0);
+      grad.addColorStop(0, '#3b82f6');
+      grad.addColorStop(0.35, '#06b6d4');
+      grad.addColorStop(0.58, '#10b981');
+      grad.addColorStop(0.68, '#f59e0b');
+      grad.addColorStop(0.82, '#ef4444');
+      grad.addColorStop(1, '#a855f7');
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(20, 34, w - 40, 32, 8);
+      ctx.fill();
+
+      // Ionizing divider around 10^15.5 Hz
+      const divX = 20 + ((15.5 - 6) / 15) * (w - 40);
+      ctx.strokeStyle = col.text;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(divX, 18); ctx.lineTo(divX, 88); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = col.muted;
+      ctx.font = '600 11px Inter, sans-serif';
+      ctx.fillText('← Nemionizáló', divX - 95, 102);
+      ctx.fillStyle = col.danger;
+      ctx.fillText('Ionizáló →', divX + 8, 102);
+
+      // Marker
+      const mx = 20 + ((exp - 6) / 15) * (w - 40);
+      ctx.fillStyle = '#fff';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(mx, 50, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Update text readouts
+      const freq = Math.pow(10, exp);
+      const energyEv = (6.626e-34 * freq) / 1.602e-19;
+      let eStr = energyEv < 1 ? energyEv.toExponential(1) + ' eV' :
+                 energyEv < 1e3 ? energyEv.toFixed(1) + ' eV' :
+                 energyEv < 1e6 ? (energyEv / 1e3).toFixed(1) + ' keV' : (energyEv / 1e6).toFixed(2) + ' MeV';
+
+      document.getElementById('emFreqDisp').textContent = `10^${exp.toFixed(1)} Hz`;
+      document.getElementById('emEnergy').textContent = eStr;
+
+      let band = 'Rádióhullám', type = 'Nemionizáló (indukált áram)', app = 'MRI (63,86 MHz)', isIon = false;
+      if (exp >= 9 && exp < 12) { band = 'Mikrohullám'; type = 'Nemionizáló (melegedés)'; app = 'Wi-Fi / Mobil (2,4 GHz)'; }
+      else if (exp >= 12 && exp < 14.6) { band = 'Infravörös'; type = 'Nemionizáló (hőhatás)'; app = 'Hőkamera, CO₂-lézer'; }
+      else if (exp >= 14.6 && exp < 15.1) { band = 'Látható fény'; type = 'Nemionizáló'; app = 'Endoszkóp, lágylézer'; }
+      else if (exp >= 15.1 && exp < 16.5) { band = 'Ultraibolya (UV)'; type = 'Határterület (rákkeltő!)'; app = 'Fogászati kezelés, bőrrák'; isIon = exp >= 15.5; }
+      else if (exp >= 16.5 && exp < 19.5) { band = 'Röntgensugárzás'; type = 'Ionizáló (DNS-roncsolás)'; app = 'CT, röntgen (~80 keV)'; isIon = true; }
+      else if (exp >= 19.5) { band = 'Gamma-sugárzás'; type = 'Ionizáló (nagy energia)'; app = 'Tc-99m (140 keV), PET (511 keV)'; isIon = true; }
+
+      document.getElementById('emBand').textContent = band;
+      document.getElementById('emType').textContent = type;
+      document.getElementById('emType').style.color = isIon ? col.danger : col.secondary;
+      document.getElementById('emApp').textContent = app;
+    }
+
+    function drawGammaKnife() {
+      const c = prepCanvas(document.getElementById('gkCanvas'));
+      if (!c) return;
+      const { ctx, w, h } = c;
+      const col = getColors();
+      const beams = parseInt(document.getElementById('gkBeams').value, 10);
+      const offset = parseInt(document.getElementById('gkOffset').value, 10);
+
+      document.getElementById('gkBeamsVal').textContent = beams + ' nyaláb';
+      document.getElementById('gkOffsetVal').textContent = offset === 0 ? '0 mm (pontos)' : offset + ' mm eltolás';
+
+      const cx = w / 2;
+      const cy = h * 0.62;
+      const headR = Math.min(w, h) * 0.34;
+      const helmetR = headR + 28;
+
+      // Helmet arc
+      ctx.strokeStyle = col.muted;
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.arc(cx, cy, helmetR, Math.PI * 1.05, Math.PI * 1.95);
+      ctx.stroke();
+
+      // Head outline
+      ctx.fillStyle = state.theme === 'dark' ? '#1e293b' : '#e2e8f0';
+      ctx.strokeStyle = col.muted;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, headR, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      // Target tumor
+      const tx = cx + offset;
+      const ty = cy - 10;
+
+      // Beams focusing at (cx, cy - 10)
+      const fx = cx, fy = cy - 10;
+      for (let i = 0; i < beams; i++) {
+        const ang = Math.PI * 1.1 + (beams === 1 ? 0.4 * Math.PI : (i / (beams - 1)) * 0.8 * Math.PI);
+        const sx = cx + Math.cos(ang) * helmetR;
+        const sy = cy + Math.sin(ang) * helmetR;
+
+        // Beam line
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.32)';
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(fx, fy); ctx.stroke();
+
+        // Source dot
+        ctx.fillStyle = col.amber;
+        ctx.beginPath(); ctx.arc(sx, sy, 4, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Focus glow
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.55)';
+      ctx.beginPath(); ctx.arc(fx, fy, 12, 0, Math.PI * 2); ctx.fill();
+
+      // Tumor circle
+      ctx.fillStyle = col.danger;
+      ctx.beginPath(); ctx.arc(tx, ty, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = '700 10px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('T', tx, ty + 3);
+      ctx.textAlign = 'left';
+
+      // Metrics
+      const dist = Math.abs(offset);
+      const tumorPct = dist <= 6 ? 100 : Math.max(8, Math.round(100 / beams));
+      const healthyPct = (100 / beams).toFixed(1);
+      document.getElementById('gkTumorDose').textContent = tumorPct + '%';
+      document.getElementById('gkHealthyDose').textContent = healthyPct + '%';
+      document.getElementById('gkEval').textContent = dist <= 6 && beams >= 8 ? 'Optimális fókuszálás' : (dist > 6 ? 'Célpont eltolva!' : 'Kevés nyaláb');
+    }
+
+    document.getElementById('emSlider').addEventListener('input', () => { markLabCompleted(1); drawEmSpectrum(); });
+    document.getElementById('gkBeams').addEventListener('input', () => { markLabCompleted(1); drawGammaKnife(); });
+    document.getElementById('gkOffset').addEventListener('input', () => { markLabCompleted(1); drawGammaKnife(); });
+
+    /* ========================================================================
+       8. LAB 2: TC-99M GENERATOR & EFFECTIVE HALF-LIFE
+       ======================================================================== */
+    let tcAutoElute = true;
+    let tcManualAt36 = false;
+
+    document.getElementById('tcAutoToggle').addEventListener('click', function () {
+      tcAutoElute = !tcAutoElute;
+      this.textContent = 'Automatikus 24 órás kivonás: ' + (tcAutoElute ? 'BE' : 'KI');
+      markLabCompleted(2);
+      drawTcGenerator();
+    });
+
+    document.getElementById('tcManualElute').addEventListener('click', () => {
+      tcManualAt36 = !tcManualAt36;
+      markLabCompleted(2);
+      drawTcGenerator();
+    });
+
+    function drawTcGenerator() {
+      const c = prepCanvas(document.getElementById('tcCanvas'));
+      if (!c) return;
+      const { ctx, w, h } = c;
+      const col = getColors();
+      const pad = { l: 48, r: 20, t: 20, b: 36 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      // Axes
+      ctx.strokeStyle = col.grid;
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 5; i++) {
+        const y = pad.t + (ph * i) / 5;
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y); ctx.stroke();
+      }
+
+      ctx.strokeStyle = col.muted;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b);
+      ctx.stroke();
+
+      ctx.fillStyle = col.muted;
+      ctx.font = '600 11px Inter, sans-serif';
+      ctx.fillText('5 GBq', 6, pad.t + 8);
+      ctx.fillText('0', 30, h - pad.b + 4);
+      [0, 24, 48, 72].forEach(hr => {
+        const x = pad.l + (hr / 72) * pw;
+        ctx.fillText(hr + ' óra', x - 14, h - 10);
+      });
+
+      const lMo = Math.LN2 / 67;
+      const lTc = Math.LN2 / 6.01;
+      const A0 = 5;
+
+      // Mo-99 curve (blue)
+      ctx.strokeStyle = col.cyan;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let t = 0; t <= 72; t += 0.5) {
+        const aMo = A0 * Math.exp(-lMo * t);
+        const x = pad.l + (t / 72) * pw;
+        const y = h - pad.b - (aMo / 5) * ph;
+        if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Tc-99m without elution (dashed)
+      ctx.strokeStyle = col.danger;
+      ctx.setLineDash([5, 5]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let t = 0; t <= 72; t += 0.5) {
+        const aTc = A0 * (lTc / (lTc - lMo)) * (Math.exp(-lMo * t) - Math.exp(-lTc * t));
+        const x = pad.l + (t / 72) * pw;
+        const y = h - pad.b - (aTc / 5) * ph;
+        if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Tc-99m with elution (solid red)
+      ctx.strokeStyle = col.danger;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      let lastElute = 0;
+      for (let t = 0; t <= 72; t += 0.25) {
+        if (tcAutoElute && (t === 24 || t === 48)) lastElute = t;
+        if (tcManualAt36 && t === 36) lastElute = t;
+        const dt = t - lastElute;
+        const aMoAtElute = A0 * Math.exp(-lMo * lastElute);
+        const aTc = aMoAtElute * (lTc / (lTc - lMo)) * (Math.exp(-lMo * dt) - Math.exp(-lTc * dt));
+        const x = pad.l + (t / 72) * pw;
+        const y = h - pad.b - (aTc / 5) * ph;
+        if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    function setTeffPreset(tf, tb) {
+      document.getElementById('tfizSlider').value = tf;
+      document.getElementById('tbiolSlider').value = tb;
+      markLabCompleted(2);
+      drawTeff();
+    }
+
+    function drawTeff() {
+      const c = prepCanvas(document.getElementById('teffCanvas'));
+      if (!c) return;
+      const { ctx, w, h } = c;
+      const col = getColors();
+      const tf = parseFloat(document.getElementById('tfizSlider').value);
+      const tb = parseFloat(document.getElementById('tbiolSlider').value);
+      const teff = (tf * tb) / (tf + tb);
+
+      document.getElementById('tfizVal').textContent = tf + ' egység';
+      document.getElementById('tbiolVal').textContent = tb + ' egység';
+      document.getElementById('teffResult').textContent = teff.toFixed(2) + ' egység';
+      document.getElementById('teffRem').textContent = (100 * Math.pow(0.5, 10 / teff)).toFixed(1) + '%';
+
+      const pad = { l: 42, r: 16, t: 20, b: 30 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      ctx.strokeStyle = col.muted;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, h - pad.b); ctx.lineTo(w - pad.r, h - pad.b);
+      ctx.stroke();
+
+      function plotCurve(T, color, width) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        for (let t = 0; t <= 30; t += 0.5) {
+          const val = Math.pow(0.5, t / T);
+          const x = pad.l + (t / 30) * pw;
+          const y = h - pad.b - val * ph;
+          if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      plotCurve(tf, col.primary, 2);
+      plotCurve(tb, col.amber, 2);
+      plotCurve(teff, col.secondary, 3);
+
+      ctx.font = '600 11px Inter, sans-serif';
+      ctx.fillStyle = col.primary; ctx.fillText('— Fizikai', w - 190, 24);
+      ctx.fillStyle = col.amber; ctx.fillText('— Biológiai', w - 125, 24);
+      ctx.fillStyle = col.secondary; ctx.fillText('— Effektív', w - 60, 24);
+    }
+
+    document.getElementById('tfizSlider').addEventListener('input', () => { markLabCompleted(2); drawTeff(); });
+    document.getElementById('tbiolSlider').addEventListener('input', () => { markLabCompleted(2); drawTeff(); });
+
+    /* ========================================================================
+       9. LAB 3: PET COINCIDENCE & GAMMA CAMERA SVG
+       ======================================================================== */
+    let petTarget = { nx: 0.15, ny: -0.12 }; // normalized relative to center
+    let petLines = [];
+    let petAutoTimer = null;
+
+    function emitPetEvent() {
+      const angle = Math.random() * Math.PI;
+      petLines.push({ nx: petTarget.nx, ny: petTarget.ny, angle });
+      if (petLines.length > 60) petLines.shift();
+      document.getElementById('petCount').textContent = petLines.length + ' db';
+      markLabCompleted(3);
+      drawPet();
+    }
+
+    document.getElementById('petEmitOne').addEventListener('click', emitPetEvent);
+    document.getElementById('petClearBtn').addEventListener('click', () => {
+      petLines = [];
+      document.getElementById('petCount').textContent = '0 db';
+      drawPet();
+    });
+    document.getElementById('petAutoBtn').addEventListener('click', function () {
+      if (petAutoTimer) {
+        clearInterval(petAutoTimer);
+        petAutoTimer = null;
+        this.textContent = 'Folyamatos mérés: KI';
+      } else {
+        petAutoTimer = setInterval(emitPetEvent, 280);
+        this.textContent = 'Folyamatos mérés: BE';
+      }
+    });
+
+    document.getElementById('petCanvas').addEventListener('click', function (e) {
+      const rect = this.getBoundingClientRect();
+      const cx = rect.width / 2, cy = rect.height / 2;
+      const R = Math.min(rect.width, rect.height) * 0.4;
+      const dx = (e.clientX - rect.left - cx) / R;
+      const dy = (e.clientY - rect.top - cy) / R;
+      if (Math.hypot(dx, dy) < 0.72) {
+        petTarget = { nx: dx, ny: dy };
+        petLines = [];
+        emitPetEvent();
+      }
+    });
+
+    function drawPet() {
+      const c = prepCanvas(document.getElementById('petCanvas'));
+      if (!c) return;
+      const { ctx, w, h } = c;
+      const col = getColors();
+      const cx = w / 2, cy = h / 2;
+      const R = Math.min(w, h) * 0.42;
+
+      // Detector ring
+      ctx.strokeStyle = col.primary;
+      ctx.lineWidth = 14;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+      // Patient head cross-section
+      ctx.fillStyle = state.theme === 'dark' ? '#1e293b' : '#e2e8f0';
+      ctx.beginPath(); ctx.arc(cx, cy, R * 0.72, 0, Math.PI * 2); ctx.fill();
+
+      // LOR lines (180 deg)
+      petLines.forEach((l, idx) => {
+        const px = cx + l.nx * R;
+        const py = cy + l.ny * R;
+        const dx = Math.cos(l.angle), dy = Math.sin(l.angle);
+        // Ray-circle intersection with ring radius R
+        const rx = px - cx, ry = py - cy;
+        const b = 2 * (rx * dx + ry * dy);
+        const cVal = rx * rx + ry * ry - R * R;
+        const disc = Math.sqrt(Math.max(0, b * b - 4 * cVal));
+        const t1 = (-b + disc) / 2;
+        const t2 = (-b - disc) / 2;
+        const x1 = px + t1 * dx, y1 = py + t1 * dy;
+        const x2 = px + t2 * dx, y2 = py + t2 * dy;
+
+        const isLast = idx === petLines.length - 1;
+        ctx.strokeStyle = isLast ? col.amber : 'rgba(239, 68, 68, 0.25)';
+        ctx.lineWidth = isLast ? 2.5 : 1.2;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+
+        if (isLast) {
+          ctx.fillStyle = col.secondary;
+          ctx.beginPath(); ctx.arc(x1, y1, 6, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(x2, y2, 6, 0, Math.PI * 2); ctx.fill();
+        }
+      });
+
+      // Hot spot
+      const tx = cx + petTarget.nx * R;
+      const ty = cy + petTarget.ny * R;
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.85)';
+      ctx.beginPath(); ctx.arc(tx, ty, 8, 0, Math.PI * 2); ctx.fill();
+    }
+
+    const gcPartInfo = {
+      1: '<strong style="color:var(--accent-primary);">1. Ólomkollimátor:</strong> Csak a függőleges nyílásokkal párhuzamos γ-sugarakat engedi át, kiszűrve a szórt sugárzást.',
+      2: '<strong style="color:var(--accent-cyan);">2. Szcintillációs kristály:</strong> A beérkező γ-foton hatására látható fényfelvillanást (szcintillációt) bocsát ki.',
+      3: '<strong style="color:var(--accent-danger);">3. Fotoelektron-sokszorozó:</strong> A fényfotonokat érzékelve elektronáramlást (felerősített elektromos impulzust) kelt.',
+      4: '<strong style="color:var(--accent-primary);">4. Elektronikus egység:</strong> Összegyűjti a sokszorozó csövek jeleit és továbbítja a számítógépnek a szcintigram elkészítéséhez.',
+      5: '<strong style="color:var(--text-primary);">5. Külső ólomburkolat:</strong> Árnyékolja a kamerát a környezetből érkező zavaró háttérsugárzástól.'
+    };
+
+    function selectGcPart(num) {
+      document.getElementById('gcInfoBox').innerHTML = gcPartInfo[num];
+      markLabCompleted(3);
+    }
+
+    /* ========================================================================
+       10. LAB 4: MRI PRECESSION & LIVE EKG/EEG OSCILLOSCOPE
+       ======================================================================== */
+    let mriAngle = 0;
+    let mriTilt = 0.22; // radians
+    let bioMode = 'ekg';
+    let eegType = 'alfa';
+    let bioPhase = 0;
+
+    document.getElementById('mriBSlider').addEventListener('input', () => {
+      markLabCompleted(4);
+      const B = parseFloat(document.getElementById('mriBSlider').value);
+      document.getElementById('mriBVal').textContent = B.toFixed(1) + ' T';
+      document.getElementById('mriFreqVal').textContent = (42.6 * B).toFixed(1) + ' MHz';
+    });
+
+    document.getElementById('mriPulseBtn').addEventListener('click', () => {
+      mriTilt = 1.45; // 90 deg RF excitation
+      markLabCompleted(4);
+    });
+
+    function setBioMode(mode) {
+      bioMode = mode;
+      markLabCompleted(4);
+      document.getElementById('bioModeEkg').className = mode === 'ekg' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+      document.getElementById('bioModeEeg').className = mode === 'eeg' ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
+      document.getElementById('ekgCtrlWrap').style.display = mode === 'ekg' ? 'block' : 'none';
+      document.getElementById('eegCtrlWrap').style.display = mode === 'eeg' ? 'flex' : 'none';
+      updateBioDesc();
+    }
+
+    function setEegWave(type) {
+      eegType = type;
+      markLabCompleted(4);
+      updateBioDesc();
+    }
+
+    function updateBioDesc() {
+      const box = document.getElementById('bioDescBox');
+      if (bioMode === 'ekg') {
+        box.innerHTML = '<strong>EKG:</strong> P-hullám = pitvarok összehúzódása • QRS-komplexum = kamrák összehúzódása • T-hullám = kamrák ellazulása.';
+      } else {
+        const map = {
+          beta: '<strong>Béta-hullám (13–30 Hz):</strong> Ébrenléti, aktív figyelő állapot.',
+          alfa: '<strong>Alfa-hullám (7–13 Hz):</strong> Nyugodt, ellazult állapot csukott szemmel.',
+          theta: '<strong>Théta-hullám (3,5–7 Hz):</strong> Könnyű alvás állapota.',
+          delta: '<strong>Delta-hullám (0,5–3,5 Hz):</strong> Mély alvás állapota.'
+        };
+        box.innerHTML = map[eegType];
+      }
+    }
+
+    document.getElementById('ekgBpmSlider').addEventListener('input', function () {
+      document.getElementById('ekgBpmVal').textContent = this.value + ' / perc';
+      markLabCompleted(4);
+    });
+
+    function animateLoop() {
+      if (state.currentModule === 4) {
+        // MRI animation
+        const mriC = prepCanvas(document.getElementById('mriCanvas'));
+        if (mriC) {
+          const { ctx, w, h } = mriC;
+          const col = getColors();
+          const B = parseFloat(document.getElementById('mriBSlider').value);
+          mriAngle += 0.03 * Math.sqrt(B);
+          mriTilt += (0.22 - mriTilt) * 0.015; // relaxation
+
+          const cx = w * 0.3, cy = h * 0.55;
+          // B0 field arrow
+          ctx.strokeStyle = col.danger;
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(cx, cy + 70); ctx.lineTo(cx, cy - 85); ctx.stroke();
+          ctx.fillStyle = col.danger;
+          ctx.font = '700 12px Inter, sans-serif';
+          ctx.fillText('B₀ tér', cx + 8, cy - 72);
+
+          // Precession ellipse
+          const rX = Math.sin(mriTilt) * 65;
+          const tipY = cy - Math.cos(mriTilt) * 65;
+          ctx.strokeStyle = col.muted;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.ellipse(cx, tipY, rX, rX * 0.3, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Proton spin vector
+          const vx = cx + Math.cos(mriAngle) * rX;
+          const vy = tipY + Math.sin(mriAngle) * rX * 0.3;
+          ctx.strokeStyle = col.amber;
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(vx, vy); ctx.stroke();
+
+          // Proton sphere
+          ctx.fillStyle = col.cyan;
+          ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.font = '800 12px Inter'; ctx.fillText('p⁺', cx - 6, cy + 4);
+
+          // Relaxation signal on right side
+          const sx = w * 0.56, sw = w * 0.4;
+          ctx.strokeStyle = col.secondary;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let i = 0; i < sw; i++) {
+            const t = i / sw;
+            const amp = (mriTilt - 0.2) * 45 * Math.exp(-t * 2.5);
+            const y = cy + Math.sin(t * 28 - mriAngle * 2) * amp;
+            if (i === 0) ctx.moveTo(sx + i, y); else ctx.lineTo(sx + i, y);
+          }
+          ctx.stroke();
+          ctx.fillStyle = col.muted; ctx.font = '600 11px Inter';
+          ctx.fillText('Kibocsátott RF relaxációs jel', sx, 26);
+        }
+
+        // EKG/EEG animation
+        const bioC = prepCanvas(document.getElementById('bioCanvas'));
+        if (bioC) {
+          const { ctx, w, h } = bioC;
+          const col = getColors();
+          bioPhase += 0.025;
+
+          // Grid
+          ctx.strokeStyle = col.grid;
+          ctx.lineWidth = 1;
+          for (let x = 0; x < w; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+          for (let y = 0; y < h; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+          ctx.strokeStyle = bioMode === 'ekg' ? col.secondary : col.cyan;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          const mid = h / 2;
+
+          if (bioMode === 'ekg') {
+            const bpm = parseInt(document.getElementById('ekgBpmSlider').value, 10);
+            const period = 240 * (70 / bpm);
+            for (let x = 0; x < w; x++) {
+              const p = ((x + bioPhase * 60) % period) / period;
+              let y = 0;
+              if (p > 0.1 && p < 0.2) y = -14 * Math.sin(((p - 0.1) / 0.1) * Math.PI); // P
+              else if (p > 0.28 && p < 0.31) y = 14; // Q
+              else if (p >= 0.31 && p < 0.35) y = -78 * Math.sin(((p - 0.31) / 0.04) * Math.PI); // R
+              else if (p >= 0.35 && p < 0.39) y = 24; // S
+              else if (p > 0.52 && p < 0.68) y = -22 * Math.sin(((p - 0.52) / 0.16) * Math.PI); // T
+              if (x === 0) ctx.moveTo(x, mid + y); else ctx.lineTo(x, mid + y);
+            }
+          } else {
+            const freqMap = { beta: 20, alfa: 10, theta: 5, delta: 2 };
+            const f = freqMap[eegType];
+            for (let x = 0; x < w; x++) {
+              const t = (x / w) * 2 + bioPhase * 0.4;
+              const y = Math.sin(t * f * Math.PI) * 32 + Math.sin(t * f * 1.7 * Math.PI) * 10;
+              if (x === 0) ctx.moveTo(x, mid + y); else ctx.lineTo(x, mid + y);
+            }
+          }
+          ctx.stroke();
+        }
+      }
+      requestAnimationFrame(animateLoop);
+    }
+
+    function redrawAllCanvases() {
+      drawEmSpectrum();
+      drawGammaKnife();
+      drawTcGenerator();
+      drawTeff();
+      drawPet();
+    }
+
+    window.addEventListener('resize', redrawAllCanvases);
+
+    /* ========================================================================
+       11. INITIALIZATION
+       ======================================================================== */
+    window.onload = function () {
+      applyThemeAndFont();
+      renderAllWorkedProblems();
+      renderDrill();
+      renderTest();
+      renderClinicalCases();
+      navigateToModule(state.currentModule);
+      updateProgressUI();
+      animateLoop();
+    };
+  </script>
+</body>
+</html>
